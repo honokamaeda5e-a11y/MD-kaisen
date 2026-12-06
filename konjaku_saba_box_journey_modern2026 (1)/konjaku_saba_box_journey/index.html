@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今昔鯖旅行記</title>
+
+  <!-- フォント・外部ライブラリ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hina+Mincho&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+</head>
+<body class="hina-mincho-regular">
+  <!-- ナビゲーション -->
+  <header class="site-header">
+    <div class="logo">今昔鯖旅行記</div>
+    <nav class="nav-links">
+      <a href="#hero">起点</a>
+      <a href="#sabakaido">一、昔の街道</a>
+      <a href="#modern">二、現代の輸送</a>
+      <a href="#compare">三、今昔比較</a>
+    </nav>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main>
+    <!-- ヒーローセクション -->
+    <section id="hero" class="hero-section">
+      <div class="hero-content">
+        <h1 class="hero-title">
+          <img src="MD中間タイトル.webp" alt="今昔鯖旅行記" class="hero-title-image">
+        </h1>
+        <span class="eyebrow">若狭から都へ、そして東京へ</span>
+        <p class="hero-lead">海と都をつないだ百キロの旅路。冷やし込みと高速物流が変えた「魚の鮮度」の物語。</p>
+      </div>
+    </section>
+
+    <!-- 鯖の生き腐れクイズセクション -->
+<section id="quiz-sec" class="quiz-section">
+  <div class="quiz-container">
+    <span class="quiz-badge">豆知識クイズ</span>
+    <h2 class="quiz-question">【問題】ことわざ「鯖の生き腐れ」とは、どのような現象を意味しているでしょうか？</h2>
+    
+    <div class="options-grid" id="options">
+      <button class="option-btn" onclick="checkAnswer(1)">
+        <span class="option-num">1</span>
+        <span>生きている鯖が腐ること</span>
+      </button>
+      <button class="option-btn" onclick="checkAnswer(2)">
+        <span class="option-num">2</span>
+        <span>新鮮に見えても中身は腐っていること</span>
+      </button>
+      <button class="option-btn" onclick="checkAnswer(3)">
+        <span class="option-num">3</span>
+        <span>鯖が青く変色すること</span>
+      </button>
+    </div>
+
+    <!-- 正解時に再生する鯖のアニメーション -->
+    <div id="saba-animation-wrap" class="saba-animation-wrap" aria-live="polite">
+      <div id="saba-animation" class="saba-animation" hidden></div>
+      <p id="animation-message" class="animation-message"></p>
+    </div>
+
+    <!-- 正解・不正解の解説表示エリア -->
+    <div id="explanation" class="quiz-explanation" aria-live="polite"></div>
+  </div>
+</section>
+
+    <!-- 昔の章：スクロール連動・鯖街道マップ -->
+    <section id="sabakaido" class="sabakaido-section">
+      <div class="route-heading">
+        <span class="route-kicker">一、昔の旅路</span>
+        <h2>一塩にした鯖を、箱に納めて京の都へ。</h2>
+        <p>スクロールに合わせて、木箱に入った鯖が若狭街道を進みます。旅の経過とともに、鯖の色も少しずつ変化します。</p>
+        <span class="route-distance">若狭街道のメインルート　約77.1 km</span>
+        <p class="route-time-note">経過時間は旅の流れを伝えるためのイメージ表示です。</p>
+      </div>
+
+      <div class="route-layout">
+        <div class="route-map-sticky">
+          <div class="map-stage" id="map-stage">
+            <img class="map-layer map-japan" id="map-japan" src="https://whereidlive.com/blank-maps/japan.svg" alt="日本全国の都道府県境を示した白地図" loading="eager">
+            <div class="map-layer map-local" id="map-local" role="img" aria-label="小浜から出町柳までの若狭街道の概略ルート図"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">若狭街道の概略ルート図</title><desc id="desc">小浜から熊川宿、保坂峠、朽木、大原、八瀬を経て京都の出町柳へ向かうルート</desc>
+<defs>
+ <pattern id="paper" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".7" fill="#d9e0dc" opacity=".45"/></pattern>
+ <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+ <style>
+  text { font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif; }
+  .route-point circle { fill: #f7f3e9; stroke: #315d70; stroke-width: 4; }
+  .route-point text { fill: #315d70; font-size: 21px; font-weight: 600; paint-order: stroke; stroke: #f6f7f2; stroke-width: 5px; stroke-linejoin: round; }
+  #route-path { stroke: #b4513e; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+  #route-fish circle { fill: #fffdf6; stroke: #b4513e; stroke-width: 2; }
+ </style>
+</defs>
+<rect width="1200" height="760" fill="#f6f7f2"/><rect width="1200" height="760" fill="url(#paper)"/>
+<!-- Sea and coastline -->
+<path d="M0 0H1200V78 C1110 92 1060 74 985 102 C910 128 850 105 790 132 C730 155 670 122 620 145 C550 177 495 143 430 170 C350 198 300 168 230 196 C160 218 92 190 0 230Z" fill="#e2edf0"/>
+<path d="M0 230 C92 190 160 218 230 196 C300 168 350 198 430 170 C495 143 550 177 620 145 C670 122 730 155 790 132 C850 105 910 128 985 102 C1060 74 1110 92 1200 78" fill="none" stroke="#b9cdd0" stroke-width="3"/>
+<text x="120" y="82" fill="#7c9da4" font-size="23" letter-spacing="7">若 狭 湾</text>
+<!-- Subtle prefecture/region boundaries -->
+<path d="M760 140 C735 260 745 370 700 470 C670 545 660 630 625 760" fill="none" stroke="#d4dcd5" stroke-width="2" stroke-dasharray="8 8"/>
+<path d="M930 160 C880 270 890 390 850 490 C825 590 840 665 820 760" fill="none" stroke="#d4dcd5" stroke-width="2" stroke-dasharray="8 8"/>
+<!-- Lake Biwa -->
+<path d="M1000 245 C1030 230 1050 254 1042 286 C1035 319 1052 348 1030 382 C1015 410 1007 446 982 453 C965 430 979 399 965 374 C949 344 963 315 960 289 C958 266 977 251 1000 245Z" fill="#dcebef" stroke="#b9cdd0" stroke-width="3"/>
+<text x="1070" y="360" fill="#77979e" font-size="20" writing-mode="tb">琵琶湖</text>
+<!-- Mountain ranges -->
+<g fill="none" stroke="#cbd5c9" stroke-width="2" opacity=".9">
+ <path d="M110 300 Q180 235 250 300 T390 290 T530 315 T670 280 T820 300"/>
+ <path d="M80 350 Q160 285 240 350 T400 340 T560 365 T720 330 T880 350"/>
+ <path d="M120 420 Q210 355 300 420 T480 410 T660 435 T840 400"/>
+ <path d="M220 510 Q300 450 380 510 T540 500 T700 520 T850 485"/>
+ <path d="M300 600 Q380 545 460 600 T620 590 T780 610"/>
+</g>
+<g fill="#e8ece3" stroke="#d2dbd1" stroke-width="1.5" opacity=".9">
+ <path d="M85 286 l22 -34 23 34Z M155 318 l25 -39 25 39Z M310 285 l24 -38 25 38Z M455 325 l24 -39 25 39Z M590 280 l25 -40 25 40Z M735 335 l23 -37 24 37Z M260 455 l25 -40 25 40Z M420 480 l23 -38 24 38Z M585 455 l24 -39 25 39Z M740 500 l24 -38 24 38Z"/>
+</g>
+<!-- Regional labels -->
+<g fill="#9aa69a" font-size="24" letter-spacing="5" opacity=".9">
+ <text x="300" y="270">福井県</text><text x="760" y="555">滋賀県</text><text x="330" y="690">京都府</text>
+</g>
+<!-- Route halo then route -->
+<path id="route-halo" d="M372 190 C420 205 480 210 540 240 S600 285 635 330 S635 390 610 450 S560 555 510 610 S470 665 435 690" fill="none" stroke="#fffdf6" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="route-path" d="M372 190 C420 205 480 210 540 240 S600 285 635 330 S635 390 610 450 S560 555 510 610 S470 665 435 690" fill="none" stroke="#b4513e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1800" stroke-dashoffset="1800"/>
+<!-- Place dots and labels -->
+<g class="route-point" data-route-index="0"><circle cx="372" cy="190" r="10"/><text x="340" y="160" text-anchor="end">小浜</text></g>
+<g class="route-point" data-route-index="1"><circle cx="540" cy="240" r="9"/><text x="550" y="222">熊川宿</text></g>
+<g class="route-point" data-route-index="2"><circle cx="635" cy="330" r="9"/><text x="650" y="320">保坂峠</text></g>
+<g class="route-point" data-route-index="3"><circle cx="610" cy="450" r="9"/><text x="625" y="455">朽木</text></g>
+<g class="route-point" data-route-index="4"><circle cx="510" cy="610" r="9"/><text x="525" y="610">大原</text></g>
+<g class="route-point" data-route-index="5"><circle cx="470" cy="665" r="8"/><text x="485" y="672">八瀬</text></g>
+<g class="route-point" data-route-index="6"><circle cx="435" cy="690" r="11"/><text x="420" y="730" text-anchor="end">出町柳</text></g>
+<!-- Moving package marker: fish layered in front of the wooden box -->
+<g id="route-package" transform="translate(372 190)">
+  <ellipse cx="0" cy="35" rx="73" ry="12" fill="#53656a" opacity=".16"/>
+  <image id="route-package-box" href="assets/wooden-box.webp"
+         x="-70" y="-48" width="140" height="94"
+         preserveAspectRatio="xMidYMid meet"/>
+  <image id="route-package-fish" href="assets/saba-fresh.webp"
+         x="-53" y="-58" width="106" height="50"
+         preserveAspectRatio="xMidYMid meet"/>
+  <g id="route-salt" fill="#fffdf1" stroke="#d7cda9" stroke-width="1" opacity="0">
+    <circle cx="-34" cy="-65" r="3"/><circle cx="-12" cy="-72" r="2.5"/>
+    <circle cx="10" cy="-67" r="3"/><circle cx="31" cy="-74" r="2"/>
+    <circle cx="48" cy="-62" r="2.5"/>
+  </g>
+</g>
+<text x="38" y="720" fill="#9aa69a" font-size="14" letter-spacing="2">ROUTE MAP / WAKASA KAIDO</text>
+</svg></div>
+            <div class="map-zoom-label" id="map-zoom-label">若狭街道をたどる</div>
+            <div class="map-caption">
+              <span class="map-caption-dot"></span>
+              <span>鯖の旅路</span>
+              <span class="map-caption-divider">|</span>
+              <span id="route-progress-label">出発地・小浜</span>
+            </div>
+            <div class="journey-time-panel" aria-live="polite">
+              <span class="journey-time-kicker">旅の経過（演出）</span>
+              <strong id="journey-time">0時間</strong>
+              <span id="journey-condition">一塩にした鯖を出発</span>
+            </div>
+            <div class="map-note" id="map-note">※ルートは経由地を結んだ概略図です。時間・色の変化は演出です。</div>
+          </div>
+        </div>
+
+        <div class="route-steps" id="route-steps">
+          <article class="route-step is-active" data-step="0">
+            <span class="route-step-number">01 / 出発</span>
+            <h3>小浜 — 若狭の海から</h3>
+            <p>日本海に面した港町・小浜。若狭湾で水揚げされた鯖は、一塩にして木箱に納められ、京都へ向かいます。</p>
+            <span class="route-step-note">塩をして、都をめざす。</span>
+          </article>
+          <article class="route-step" data-step="1">
+            <span class="route-step-number">02 / 宿場</span>
+            <h3>熊川宿 — 人と荷が行き交う町</h3>
+            <p>木箱は熊川宿へ。小浜と京都の間に位置する宿場町には、若狭街道を行き交う人や物資が集まりました。</p>
+            <span class="route-step-note">街道の面影を残す宿場町。</span>
+          </article>
+          <article class="route-step" data-step="2">
+            <span class="route-step-number">03 / 峠越え</span>
+            <h3>保坂峠 — 山あいを越えて</h3>
+            <p>箱を運ぶ人々は山あいの道へ。峠を越える道は、荷を担いで進む運び手にとって険しい道のりでした。</p>
+            <span class="route-step-note">山を越え、南へ。</span>
+          </article>
+          <article class="route-step" data-step="3">
+            <span class="route-step-number">04 / 山里</span>
+            <h3>朽木 — 山里をつなぐ道</h3>
+            <p>木箱は滋賀県側の朽木を通り、さらに京都方面へ。若狭街道は、海の幸を内陸の都へ届ける交易路でした。</p>
+            <span class="route-step-note">山里を抜けて、京へ。</span>
+          </article>
+          <article class="route-step" data-step="4">
+            <span class="route-step-number">05 / 京都へ</span>
+            <h3>大原 — 京の近くまで</h3>
+            <p>山あいの道を進み、大原へ。木箱は京都の北側へ入り、旅はいよいよ終盤に近づきます。</p>
+            <span class="route-step-note">都の気配が近づく。</span>
+          </article>
+          <article class="route-step" data-step="5">
+            <span class="route-step-number">06 / 到着</span>
+            <h3>出町柳 — 鯖、京に着く</h3>
+            <p>八瀬を経て、京都の出町へ。若狭から運ばれた鯖は、長い道のりを越えて都の人々の食卓へと届けられました。</p>
+            <span class="route-step-note">若狭から京へ、約77.1 kmの道。</span>
+          </article>
+        </div>
+      </div>
+      <div class="route-national-caption" id="route-national-caption"><span>若狭から京へ。</span><strong>そして、現代の輸送は日本全国へ。</strong></div>
+      <p class="route-source">ルート・歴史情報：<a href="https://www1.city.obama.fukui.jp/kanko-bunka/nihonisan/p005774.html" target="_blank" rel="noopener">小浜市「鯖街道サイクリングマップ」</a> ／ <a href="https://www.mlit.go.jp/tagengo-db/R4-00114.html" target="_blank" rel="noopener">文化庁・観光庁「鯖街道の多様なルート」</a> ／ <a href="https://whereidlive.com/blank-maps/japan" target="_blank" rel="noopener">全国白地図（Natural Earth由来）</a></p>
+    </section>
+
+
+    <!-- 現代の章：全国地図を中心に、保冷トラックで鯖を変色させず輸送する -->
+    <section id="modern" class="modern-journey" aria-label="現代のコールドチェーン輸送による鯖の鮮度保持">
+      <div class="modern-sticky">
+        <div class="modern-topline">
+          <span>二、現代の輸送</span>
+          <span class="modern-scroll-hint">SCROLL TO TRAVEL <span aria-hidden="true">→</span></span>
+        </div>
+
+        <div class="modern-map-stage">
+          <div class="modern-map-frame">
+            <svg id="modern-national-svg" class="modern-national-svg" viewBox="0 0 1000 1076" preserveAspectRatio="xMidYMid meet" role="img" aria-label="若狭から東京・全国へ、保冷トラックで鯖を運ぶ全国地図">
+              <defs>
+                <filter id="modern-cold-glow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="5" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+                <marker id="modern-arrow-main" markerWidth="7" markerHeight="7" refX="4.5" refY="3" orient="auto">
+                  <path d="M0 0 L6 3 L0 6" fill="none" stroke="#1e7594" stroke-width="1.5"/>
+                </marker>
+                <marker id="modern-arrow-branch" markerWidth="7" markerHeight="7" refX="4.5" refY="3" orient="auto">
+                  <path d="M0 0 L6 3 L0 6" fill="none" stroke="#4a90a4" stroke-width="1.3"/>
+                </marker>
+              </defs>
+              <rect width="1000" height="1076" fill="#f6f7f2"/>
+              <g id="modern-camera" transform="translate(500 452) scale(1.65) translate(-665 -525)">
+                <image id="modern-map-japan"
+                       href="https://whereidlive.com/blank-maps/japan.svg"
+                       x="0" y="0" width="1000" height="1076"
+                       preserveAspectRatio="xMidYMid meet"
+                       style="mix-blend-mode: multiply;"/>
+
+                <!-- 全国展開の支線ルート（東京着後に表示） -->
+                <g id="modern-branch-routes" opacity="0" fill="none" stroke="#4a90a4" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round">
+                  <path d="M 598 526 Q 586 550 582 574" marker-end="url(#modern-arrow-branch)"/>
+                  <path d="M 598 526 C 520 558 440 585 378 622" marker-end="url(#modern-arrow-branch)"/>
+                  <path d="M 768 524 Q 795 455 812 385" marker-end="url(#modern-arrow-branch)"/>
+                  <path d="M 768 524 C 815 390 822 250 835 138" marker-end="url(#modern-arrow-branch)"/>
+                </g>
+                <g id="modern-branch-dots" opacity="0" fill="#4a90a4" stroke="#fffdf6" stroke-width="2.5">
+                  <circle cx="582" cy="574" r="6"/>
+                  <circle cx="378" cy="622" r="6"/>
+                  <circle cx="812" cy="385" r="6"/>
+                  <circle cx="835" cy="138" r="6"/>
+                </g>
+                <g id="modern-branch-labels" opacity="0" fill="#315d70" font-size="16" font-weight="600">
+                  <text x="568" y="596" text-anchor="end">大阪</text>
+                  <text x="364" y="644" text-anchor="end">福岡</text>
+                  <text x="826" y="388">仙台</text>
+                  <text x="849" y="142">札幌</text>
+                </g>
+
+                <!-- メイン輸送ルート：若狭 → 京都 → 名古屋 → 東京 -->
+                <path id="modern-main-halo"
+                      d="M 598 526 C 594 540 594 548 602 554 C 625 562 650 562 672 556 C 705 548 740 538 768 524"
+                      fill="none" stroke="#fffdf6" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+                <path id="modern-main-track"
+                      d="M 598 526 C 594 540 594 548 602 554 C 625 562 650 562 672 556 C 705 548 740 538 768 524"
+                      fill="none" stroke="#c8dce2" stroke-width="4.5" stroke-dasharray="5 6" stroke-linecap="round"/>
+                <path id="modern-main-route"
+                      d="M 598 526 C 594 540 594 548 602 554 C 625 562 650 562 672 556 C 705 548 740 538 768 524"
+                      fill="none" stroke="#1e7594" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"
+                      marker-end="url(#modern-arrow-main)"/>
+
+                <!-- 主要地点 -->
+                <g class="modern-route-points" fill="#f7f3e9" stroke="#1e7594" stroke-width="3">
+                  <circle cx="598" cy="526" r="7"/>
+                  <circle cx="602" cy="554" r="5.5"/>
+                  <circle cx="672" cy="556" r="5.5"/>
+                  <circle cx="768" cy="524" r="7.5"/>
+                </g>
+                <g class="modern-route-labels" fill="#234857" font-size="16" font-weight="600">
+                  <text x="583" y="514" text-anchor="end">若狭（小浜）</text>
+                  <text x="586" y="572" text-anchor="end">京都</text>
+                  <text x="672" y="581" text-anchor="middle">名古屋</text>
+                  <text x="784" y="518" text-anchor="start">東京（豊洲）</text>
+                </g>
+
+                <!-- 鯖を載せて走る保冷トラック（鯖は0〜5℃で変色しない） -->
+                <g id="modern-truck-marker" transform="translate(598 526)">
+                  <ellipse cx="0" cy="18" rx="44" ry="7" fill="#315d70" opacity=".2"/>
+                  <g id="modern-truck-flip" transform="scale(-1, 1)">
+                    <rect x="-22" y="-45" width="69" height="39" rx="5" fill="#9bd8f0" opacity=".35" filter="url(#modern-cold-glow)"/>
+                    <image id="modern-truck-body" href="assets/refrigerated-truck.webp"
+                           x="-52" y="-54" width="104" height="68"
+                           preserveAspectRatio="xMidYMid meet"/>
+                    <image id="modern-truck-fish" href="assets/saba-fresh.webp"
+                           x="-16" y="-39" width="58" height="27"
+                           preserveAspectRatio="xMidYMid meet"/>
+                    <g id="modern-cold-sparkles" fill="#ffffff" opacity=".88">
+                      <circle cx="-10" cy="-37" r="1.6"/>
+                      <circle cx="34" cy="-35" r="1.8"/>
+                      <circle cx="15" cy="-16" r="1.4"/>
+                      <circle cx="-4" cy="-18" r="1.5"/>
+                    </g>
+                  </g>
+                  <g id="modern-truck-badge" transform="translate(0 -65)">
+                    <rect x="-46" y="-11" width="92" height="20" rx="10" fill="#1e7594" stroke="#ffffff" stroke-width="1.5"/>
+                    <text x="0" y="2.5" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="600" letter-spacing=".4">0〜5℃・変色なし</text>
+                  </g>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <div class="modern-map-caption" id="modern-map-caption">若狭で水氷冷却 — 0〜5℃の保冷トラックで東京・全国へ</div>
+        </div>
+
+        <!-- 現代輸送の経過時間・温度・変色なしモニター -->
+        <div class="modern-status-panel" aria-live="polite">
+          <span class="modern-year-label">MODERN COLD CHAIN / 2026</span>
+          <strong id="modern-elapsed-time">0時間</strong>
+          <span id="modern-condition" class="modern-condition">若狭で水揚げ・水氷（0〜5℃）で急速冷却</span>
+          <div class="modern-freshness-badge">
+            <img src="assets/saba-fresh.webp" alt="青銀色の鮮度を保った鯖" class="modern-freshness-thumb">
+            <div class="modern-freshness-meta">
+              <span class="modern-freshness-title">青銀色を維持（変色なし）</span>
+              <span class="modern-freshness-temp">庫内 0〜5℃ 定温保冷</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modern-progress" aria-hidden="true"><span id="modern-progress-bar"></span></div>
+
+        <div class="modern-panels" id="modern-panels">
+          <article class="modern-panel modern-panel-cool">
+            <div class="modern-panel-copy">
+              <span class="modern-kicker">STEP 01 / 水氷で急速冷却</span>
+              <h2>水揚げ直後に、<br>0〜5℃で冷やし込む。</h2>
+              <p>若狭湾で水揚げされた鯖は、すぐに水氷で急速冷却。氷水ごと保冷トラックへ積み込むことで、自己消化による鮮度低下や変色を抑えます。</p>
+              <span class="modern-panel-note">塩ではなく「低温」で鮮度を守る。</span>
+            </div>
+          </article>
+
+          <article class="modern-panel modern-panel-cold">
+            <div class="modern-panel-copy">
+              <span class="modern-kicker">STEP 02 / 保冷トラックで陸送</span>
+              <h2>変色させずに、<br>列島を駆け抜ける。</h2>
+              <p>0〜5℃を保つ保冷トラックの荷台に乗った鯖は、長距離を運ばれても青銀色のまま。昔の徒歩輸送と違い、道中で色が鈍ることなく高速道路網を走ります。</p>
+              <div class="modern-feature-list">
+                <span>01　水氷で芯まで急速冷却</span>
+                <span>02　0〜5℃定温の荷台へ積み込み</span>
+                <span>03　青銀色を保ったまま高速輸送</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="modern-panel modern-panel-now">
+            <div class="modern-panel-copy">
+              <span class="modern-kicker">STEP 03 / 東京・全国へ</span>
+              <h2>鮮度のまま、<br>全国の食卓へ。</h2>
+              <p>若狭から東京・豊洲市場へ約8時間、北海道から九州まで翌朝には到着。コールドチェーンが「鯖の生き腐れ」を越え、新鮮な鯖を全国へ届けています。</p>
+              <span class="modern-panel-note">2026年 — 変色なし・鮮度をつなぐ全国物流。</span>
+            </div>
+          </article>
+        </div>
+        <div class="modern-bottom-note">画面をスクロールして、保冷トラックの旅を進める</div>
+      </div>
+    </section>
+
+    <!-- 今昔比較 -->
+    <section id="compare" class="story-section">
+      <div class="container">
+        <h2>三、今昔比較</h2>
+        <div class="comparison-grid">
+          <div class="card">
+            <h3>昔（徒歩・鯖街道）</h3>
+            <ul>
+              <li><strong>時間:</strong> 一日一夜（約24時間〜数日）</li>
+              <li><strong>技法:</strong> 一塩（塩蔵保存）</li>
+              <li><strong>目的地:</strong> 京都（出町柳）</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>今（コールドチェーン）</h3>
+            <ul>
+              <li><strong>時間:</strong> 数時間〜翌朝即日配送</li>
+              <li><strong>技法:</strong> 水氷浸漬 ＋ 0〜5℃定温保冷</li>
+              <li><strong>目的地:</strong> 豊洲市場・都内各地</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="function.js"></script>
+</body>
+</html>
