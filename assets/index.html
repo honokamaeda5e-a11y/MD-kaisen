@@ -24,6 +24,7 @@
       <a href="#sabakaido">一、昔の街道</a>
       <a href="#modern">二、現代の輸送</a>
       <a href="#compare">三、今昔比較</a>
+      <a href="#ending">四、おわりに</a>
     </nav>
   </header>
 
@@ -36,7 +37,7 @@
           <img src="MD中間タイトル.webp" alt="今昔鯖旅行記" class="hero-title-image">
         </h1>
         <span class="eyebrow">若狭から都へ、そして東京へ</span>
-        <p class="hero-lead">海と都をつないだ百キロの旅路。冷やし込みと高速物流が変えた「魚の鮮度」の物語。</p>
+        <p class="hero-lead">海と都をつないだ百キロの旅路をたどる「鯖の鮮度」の物語。</p>
       </div>
     </section>
 
@@ -72,21 +73,23 @@
   </div>
 </section>
 
-    <!-- 昔の章：スクロール連動・鯖街道マップ -->
-    <section id="sabakaido" class="sabakaido-section">
-      <div class="route-heading">
-        <span class="route-kicker">一、昔の旅路</span>
-        <h2>一塩にした鯖を、箱に納めて京の都へ。</h2>
-        <p>スクロールに合わせて、木箱に入った鯖が若狭街道を進みます。旅の経過とともに、鯖の色も少しずつ変化します。</p>
-        <span class="route-distance">若狭街道のメインルート　約77.1 km</span>
-        <p class="route-time-note">経過時間は旅の流れを伝えるためのイメージ表示です。</p>
-      </div>
+    <!-- 昔の章・現代の章（横スクロールで切り替え） -->
+    <section id="era-showcase" class="era-showcase" aria-label="昔の旅路と現代の輸送">
+      <div class="era-sticky" id="era-sticky">
+        <div class="era-track" id="era-track">
+          <!-- 昔の章：スクロール連動・鯖街道マップ -->
+          <div id="sabakaido" class="era-panel sabakaido-section">
+            <div class="route-heading">
+              <span class="route-kicker">一、昔の旅路</span>
+              <h2>塩で漬けた鯖を、箱に納めて京の都へ。</h2>
+              <span class="route-distance">若狭街道のメインルート　約77.1 km</span>
+            </div>
 
-      <div class="route-layout">
-        <div class="route-map-sticky">
-          <div class="map-stage" id="map-stage">
-            <img class="map-layer map-japan" id="map-japan" src="https://whereidlive.com/blank-maps/japan.svg" alt="日本全国の都道府県境を示した白地図" loading="eager">
-            <div class="map-layer map-local" id="map-local" role="img" aria-label="小浜から出町柳までの若狭街道の概略ルート図"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+            <div class="route-layout" id="edo-layout">
+              <div class="route-map-sticky">
+                <div class="map-stage" id="map-stage">
+                  <img class="map-layer map-japan" id="map-japan" src="https://whereidlive.com/blank-maps/japan.svg" alt="日本全国の都道府県境を示した白地図" loading="eager">
+                  <div class="map-layer map-local" id="map-local" role="img" aria-label="小浜から出町柳までの若狭街道の概略ルート図"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
 <title id="title">若狭街道の概略ルート図</title><desc id="desc">小浜から熊川宿、保坂峠、朽木、大原、八瀬を経て京都の出町柳へ向かうルート</desc>
 <defs>
  <pattern id="paper" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".7" fill="#d9e0dc" opacity=".45"/></pattern>
@@ -139,10 +142,10 @@
 <!-- Moving package marker: fish layered in front of the wooden box -->
 <g id="route-package" transform="translate(372 190)">
   <ellipse cx="0" cy="35" rx="73" ry="12" fill="#53656a" opacity=".16"/>
-  <image id="route-package-box" href="assets/wooden-box.webp"
+  <image id="route-package-box" href="wooden-box.webp"
          x="-70" y="-48" width="140" height="94"
          preserveAspectRatio="xMidYMid meet"/>
-  <image id="route-package-fish" href="assets/saba-fresh.webp"
+  <image id="route-package-fish" href="saba-fresh.webp"
          x="-53" y="-58" width="106" height="50"
          preserveAspectRatio="xMidYMid meet"/>
   <g id="route-salt" fill="#fffdf1" stroke="#d7cda9" stroke-width="1" opacity="0">
@@ -166,14 +169,16 @@
               <span id="journey-condition">一塩にした鯖を出発</span>
             </div>
             <div class="map-note" id="map-note">※ルートは経由地を結んだ概略図です。時間・色の変化は演出です。</div>
+            <div class="route-national-caption" id="route-national-caption"><span>若狭から京へ。</span><strong>そして、現代の輸送は日本全国へ。</strong></div>
           </div>
         </div>
 
-        <div class="route-steps" id="route-steps">
+        <div class="route-steps-viewport" id="edo-steps-viewport">
+          <div class="route-steps" id="route-steps">
           <article class="route-step is-active" data-step="0">
             <span class="route-step-number">01 / 出発</span>
             <h3>小浜 — 若狭の海から</h3>
-            <p>日本海に面した港町・小浜。若狭湾で水揚げされた鯖は、一塩にして木箱に納められ、京都へ向かいます。</p>
+            <p>日本海に面した港町・小浜。若狭湾で水揚げされた鯖は、塩漬けにして木箱に納められ、京都へ向かいます。</p>
             <span class="route-step-note">塩をして、都をめざす。</span>
           </article>
           <article class="route-step" data-step="1">
@@ -203,26 +208,29 @@
           <article class="route-step" data-step="5">
             <span class="route-step-number">06 / 到着</span>
             <h3>出町柳 — 鯖、京に着く</h3>
-            <p>八瀬を経て、京都の出町へ。若狭から運ばれた鯖は、長い道のりを越えて都の人々の食卓へと届けられました。</p>
-            <span class="route-step-note">若狭から京へ、約77.1 kmの道。</span>
-          </article>
+            <p>八瀬を経て、京都の出町へ。若狭から運ばれた鯖は塩漬けとして熟成され、長い道のりを越えて都の人々の食卓へと届けられました。</p>
+                <span class="route-step-note">若狭から京へ、約77.1 kmの道。</span>
+              </article>
+            </div>
+          </div>
         </div>
+        <p class="route-source">ルート・歴史情報：<a href="https://www1.city.obama.fukui.jp/kanko-bunka/nihonisan/p005774.html" target="_blank" rel="noopener">小浜市「鯖街道サイクリングマップ」</a> ／ <a href="https://www.mlit.go.jp/tagengo-db/R4-00114.html" target="_blank" rel="noopener">文化庁・観光庁「鯖街道の多様なルート」</a> ／ <a href="https://whereidlive.com/blank-maps/japan" target="_blank" rel="noopener">全国白地図（Natural Earth由来）</a></p>
       </div>
-      <div class="route-national-caption" id="route-national-caption"><span>若狭から京へ。</span><strong>そして、現代の輸送は日本全国へ。</strong></div>
-      <p class="route-source">ルート・歴史情報：<a href="https://www1.city.obama.fukui.jp/kanko-bunka/nihonisan/p005774.html" target="_blank" rel="noopener">小浜市「鯖街道サイクリングマップ」</a> ／ <a href="https://www.mlit.go.jp/tagengo-db/R4-00114.html" target="_blank" rel="noopener">文化庁・観光庁「鯖街道の多様なルート」</a> ／ <a href="https://whereidlive.com/blank-maps/japan" target="_blank" rel="noopener">全国白地図（Natural Earth由来）</a></p>
-    </section>
 
 
-    <!-- 現代の章：全国地図を中心に、保冷トラックで鯖を変色させず輸送する -->
-    <section id="modern" class="modern-journey" aria-label="現代のコールドチェーン輸送による鯖の鮮度保持">
-      <div class="modern-sticky">
-        <div class="modern-topline">
-          <span>二、現代の輸送</span>
-          <span class="modern-scroll-hint">SCROLL TO TRAVEL <span aria-hidden="true">→</span></span>
-        </div>
+      <!-- 現代の章：スクロール連動・全国地図＋保冷トラック -->
+      <div id="modern" class="era-panel modern-section" aria-label="現代のコールドチェーン輸送による鯖の鮮度保持">
+      <div class="route-heading">
+        <span class="route-kicker">二、現代の輸送</span>
+        <h2>氷水で冷やし、保冷トラックで東京・全国へ。</h2>
+        <p>。0〜5℃の定温輸送により、鯖は青銀色のまま鮮度を保ちます。</p>
+        <span class="route-distance">若狭（小浜）→ 東京（豊洲） 約490 km ／ 所要 約8時間</span>
+        <p class="route-time-note">経過時間やルートは現代のコールドチェーン輸送を伝えるためのイメージ表示です。</p>
+      </div>
 
-        <div class="modern-map-stage">
-          <div class="modern-map-frame">
+      <div class="route-layout" id="modern-layout">
+        <div class="route-map-sticky">
+          <div class="map-stage" id="modern-map-stage">
             <svg id="modern-national-svg" class="modern-national-svg" viewBox="0 0 1000 1076" preserveAspectRatio="xMidYMid meet" role="img" aria-label="若狭から東京・全国へ、保冷トラックで鯖を運ぶ全国地図">
               <defs>
                 <filter id="modern-cold-glow" x="-30%" y="-30%" width="160%" height="160%">
@@ -276,8 +284,7 @@
                       fill="none" stroke="#c8dce2" stroke-width="4.5" stroke-dasharray="5 6" stroke-linecap="round"/>
                 <path id="modern-main-route"
                       d="M 598 526 C 594 540 594 548 602 554 C 625 562 650 562 672 556 C 705 548 740 538 768 524"
-                      fill="none" stroke="#1e7594" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"
-                      marker-end="url(#modern-arrow-main)"/>
+                      fill="none" stroke="#1e7594" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
 
                 <!-- 主要地点 -->
                 <g class="modern-route-points" fill="#f7f3e9" stroke="#1e7594" stroke-width="3">
@@ -298,10 +305,10 @@
                   <ellipse cx="0" cy="18" rx="44" ry="7" fill="#315d70" opacity=".2"/>
                   <g id="modern-truck-flip" transform="scale(-1, 1)">
                     <rect x="-22" y="-45" width="69" height="39" rx="5" fill="#9bd8f0" opacity=".35" filter="url(#modern-cold-glow)"/>
-                    <image id="modern-truck-body" href="assets/refrigerated-truck.webp"
+                    <image id="modern-truck-body" href="refrigerated-truck.webp"
                            x="-52" y="-54" width="104" height="68"
                            preserveAspectRatio="xMidYMid meet"/>
-                    <image id="modern-truck-fish" href="assets/saba-fresh.webp"
+                    <image id="modern-truck-fish" href="saba-fresh.webp"
                            x="-16" y="-39" width="58" height="27"
                            preserveAspectRatio="xMidYMid meet"/>
                     <g id="modern-cold-sparkles" fill="#ffffff" opacity=".88">
@@ -318,59 +325,78 @@
                 </g>
               </g>
             </svg>
-          </div>
-          <div class="modern-map-caption" id="modern-map-caption">若狭で水氷冷却 — 0〜5℃の保冷トラックで東京・全国へ</div>
-        </div>
-
-        <!-- 現代輸送の経過時間・温度・変色なしモニター -->
-        <div class="modern-status-panel" aria-live="polite">
-          <span class="modern-year-label">MODERN COLD CHAIN / 2026</span>
-          <strong id="modern-elapsed-time">0時間</strong>
-          <span id="modern-condition" class="modern-condition">若狭で水揚げ・水氷（0〜5℃）で急速冷却</span>
-          <div class="modern-freshness-badge">
-            <img src="assets/saba-fresh.webp" alt="青銀色の鮮度を保った鯖" class="modern-freshness-thumb">
-            <div class="modern-freshness-meta">
-              <span class="modern-freshness-title">青銀色を維持（変色なし）</span>
-              <span class="modern-freshness-temp">庫内 0〜5℃ 定温保冷</span>
+            <div class="map-zoom-label" id="modern-zoom-label">コールドチェーン輸送</div>
+            <div class="map-caption">
+              <span class="map-caption-dot modern-caption-dot"></span>
+              <span>保冷トラック</span>
+              <span class="map-caption-divider">|</span>
+              <span id="modern-progress-label">出発地・若狭（小浜）</span>
             </div>
-          </div>
-        </div>
-
-        <div class="modern-progress" aria-hidden="true"><span id="modern-progress-bar"></span></div>
-
-        <div class="modern-panels" id="modern-panels">
-          <article class="modern-panel modern-panel-cool">
-            <div class="modern-panel-copy">
-              <span class="modern-kicker">STEP 01 / 水氷で急速冷却</span>
-              <h2>水揚げ直後に、<br>0〜5℃で冷やし込む。</h2>
-              <p>若狭湾で水揚げされた鯖は、すぐに水氷で急速冷却。氷水ごと保冷トラックへ積み込むことで、自己消化による鮮度低下や変色を抑えます。</p>
-              <span class="modern-panel-note">塩ではなく「低温」で鮮度を守る。</span>
-            </div>
-          </article>
-
-          <article class="modern-panel modern-panel-cold">
-            <div class="modern-panel-copy">
-              <span class="modern-kicker">STEP 02 / 保冷トラックで陸送</span>
-              <h2>変色させずに、<br>列島を駆け抜ける。</h2>
-              <p>0〜5℃を保つ保冷トラックの荷台に乗った鯖は、長距離を運ばれても青銀色のまま。昔の徒歩輸送と違い、道中で色が鈍ることなく高速道路網を走ります。</p>
-              <div class="modern-feature-list">
-                <span>01　水氷で芯まで急速冷却</span>
-                <span>02　0〜5℃定温の荷台へ積み込み</span>
-                <span>03　青銀色を保ったまま高速輸送</span>
+            <!-- 現代輸送の経過時間・温度・変色なしモニター -->
+            <div class="modern-status-panel" aria-live="polite">
+              <span class="modern-year-label">MODERN COLD CHAIN / 2026</span>
+              <strong id="modern-elapsed-time">0時間</strong>
+              <span id="modern-condition" class="modern-condition">若狭で水揚げ・氷水（0〜5℃）で急速冷却</span>
+              <div class="modern-freshness-badge">
+                <img src="saba-fresh.webp" alt="青銀色の鮮度を保った鯖" class="modern-freshness-thumb">
+                <div class="modern-freshness-meta">
+                  <span class="modern-freshness-title">青銀色を維持（変色なし）</span>
+                  <span class="modern-freshness-temp">庫内 0〜5℃ 定温保冷</span>
+                </div>
               </div>
             </div>
+            <div class="map-note" id="modern-map-note">※ルート・経過時間はイメージ表示です。</div>
+            <div class="modern-progress" aria-hidden="true"><span id="modern-progress-bar"></span></div>
+          </div>
+        </div>
+
+        <div class="route-steps-viewport" id="modern-steps-viewport">
+          <div class="route-steps" id="modern-steps">
+          <article class="route-step is-active" data-step="0">
+            <span class="route-step-number">STEP 01 / 氷水で急速冷却</span>
+            <h3>水揚げ直後に、0〜5℃で冷やし込む。</h3>
+            <p>若狭湾で水揚げされた鯖は、すぐに氷水で急速冷却。氷水ごと保冷トラックへ積み込むことで、自己消化による鮮度低下や変色を抑えます。</p>
+            <span class="route-step-note">塩ではなく「低温」で鮮度を守る。</span>
           </article>
 
-          <article class="modern-panel modern-panel-now">
-            <div class="modern-panel-copy">
-              <span class="modern-kicker">STEP 03 / 東京・全国へ</span>
-              <h2>鮮度のまま、<br>全国の食卓へ。</h2>
-              <p>若狭から東京・豊洲市場へ約8時間、北海道から九州まで翌朝には到着。コールドチェーンが「鯖の生き腐れ」を越え、新鮮な鯖を全国へ届けています。</p>
-              <span class="modern-panel-note">2026年 — 変色なし・鮮度をつなぐ全国物流。</span>
+          <article class="route-step" data-step="1">
+            <span class="route-step-number">STEP 02 / 保冷トラックで陸送</span>
+            <h3>変色させずに、列島を駆け抜ける。</h3>
+            <p>0〜5℃を保つ保冷トラックの荷台に乗った鯖は、京都・名古屋を経て東へ。昔の徒歩輸送と違い、道中で色が鈍ることなく高速道路網を走ります。</p>
+            <div class="modern-feature-list">
+              <span>01　氷水で芯まで急速冷却</span>
+              <span>02　0〜5℃定温の荷台へ積み込み</span>
+              <span>03　青銀色を保ったまま高速輸送</span>
             </div>
           </article>
+
+          <article class="route-step" data-step="2">
+            <span class="route-step-number">STEP 03 / 東京・全国へ</span>
+            <h3>鮮度のまま、全国の食卓へ。</h3>
+            <p>若狭から東京・豊洲市場へ約8時間、北海道から九州まで翌朝には到着。コールドチェーンが「鯖の生き腐れ」を越え、新鮮な鯖を全国へ届けています。</p>
+            <span class="route-step-note">2026年 — 変色なし・鮮度をつなぐ全国物流。</span>
+          </article>
+          </div>
         </div>
-        <div class="modern-bottom-note">画面をスクロールして、保冷トラックの旅を進める</div>
+      </div>
+      </div>
+      </div>
+
+        <!-- 切り替えの瞬間に中央へ現れる橋渡しカード -->
+        <div class="era-bridge" id="era-bridge" aria-hidden="true">
+          <span class="era-bridge-eras"><b>江戸</b><i>━━━▶</i><b>現代</b></span>
+          <strong>塩から、低温へ。</strong>
+          <span>人の足から、保冷トラックへ。</span>
+        </div>
+
+        <!-- 江戸 ⇄ 現代 横スクロール切り替えインジケーター -->
+        <div class="era-switcher-bar" aria-label="時代の切り替え">
+          <button type="button" class="era-tab is-active" data-era-target="sabakaido">一、昔の旅路（江戸）</button>
+          <div class="era-switcher-track" aria-hidden="true">
+            <span class="era-switcher-fill" id="era-switcher-fill"></span>
+          </div>
+          <button type="button" class="era-tab" data-era-target="modern">二、現代の輸送（現代）</button>
+        </div>
       </div>
     </section>
 
@@ -398,7 +424,83 @@
         </div>
       </div>
     </section>
+
+    <!-- おわりに：塩漬けで変色した江戸の鯖 × 変色しない現代の鯖 -->
+    <section id="ending" class="ending-section" aria-label="おわりに">
+      <div class="ending-inner">
+        <span class="route-kicker">四、おわりに</span>
+        <h2 class="ending-title">同じ鯖でも、運び方で食卓の並び方が変わる。</h2>
+        <p class="ending-lead">一塩にして人の足で運んだ鯖と、氷水で冷やし込み保冷トラックで運んだ鯖。旅を終えた二匹を並べると...</p>
+
+        <div class="ending-compare" id="ending-compare">
+          <figure class="ending-fish ending-edo">
+            <span class="ending-era">江戸</span>
+            <div class="ending-stage">
+              <img src="saba-fresh.webp" alt="塩漬けで色がくすんだ江戸の鯖" class="ending-img edo-img">
+              <span class="ending-salt" aria-hidden="true"></span>
+            </div>
+            <figcaption>
+              <strong>塩で守り、色は鈍る。</strong>
+              <span>一塩で日持ちさせる代わりに、道中で青銀色はくすんでいきました。</span>
+            </figcaption>
+          </figure>
+
+          <div class="ending-arrow" aria-hidden="true">━▶</div>
+
+          <figure class="ending-fish ending-modern">
+            <span class="ending-era">現代</span>
+            <div class="ending-stage">
+              <img src="saba-fresh.webp" alt="青銀色を保った現代の鯖" class="ending-img modern-img">
+              <span class="ending-frost" aria-hidden="true"></span>
+            </div>
+            <figcaption>
+              <strong>低温で守り、色を保つ。</strong>
+              <span>0〜5℃の定温輸送で、青銀色のまま食卓へ届きます。</span>
+            </figcaption>
+          </figure>
+        </div>
+        <p class="ending-note">※色の違いは旅の変化を伝えるためのイメージ表現です。</p>
+
+        <div class="ending-message">
+          <p>「鯖の生き腐れ」と恐れられた魚を、江戸時代は塩と健脚で、今の私たちは氷と電気で運んでいます。</p>
+          <p>手段は変わっても、変わらない「おいしい鯖を届けたい」思い。</p>
+        </div>
+        <a class="ending-top" href="#hero">はじまりへ戻る ↑</a>
+      </div>
+    </section>
+
+    <!-- 参考文献・情報提供 -->
+    <section id="references" class="references-section" aria-label="参考文献・情報提供">
+      <div class="references-inner">
+        <h2>参考文献・情報提供</h2>
+        <ul class="references-list">
+          <li><a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000130677.html" target="_blank" rel="noopener">厚生労働省「ヒスタミンによる食中毒について」</a></li>
+          <li>食品安全委員会「新鮮なものは本当に安全？」</li>
+          <li><a href="https://www.caa.go.jp/policies/policy/consumer_safety/food_safety/food_safety_portal/other/contents_001/" target="_blank" rel="noopener">消費者庁「ヒスタミン食中毒」</a></li>
+          <li><a href="https://japan-heritage.bunka.go.jp/ja/stories/story005/" target="_blank" rel="noopener">日本遺産ポータルサイト「海と都をつなぐ若狭の往来文化遺産群」</a></li>
+          <li><a href="https://www.pref.hokkaido.lg.jp/sr/gid/suisan_sendohoji.html" target="_blank" rel="noopener">北海道「ブリ・サバ鮮度保持マニュアル」</a></li>
+          <li><a href="https://www.mlit.go.jp/tagengo-db/R4-00114.html" target="_blank" rel="noopener">国土交通省「鯖街道のいくつものルート」</a></li>
+          <li><a href="https://www.japan-heritage.bunka.go.jp/ja/special/meguri/wakasa/spot/" target="_blank" rel="noopener">日本遺産ポータルサイト「オススメのみどころ紹介（海と都をつなぐ若狭の往来文化遺産群）」</a></li>
+          <li>若狭町「熊川宿 歴史」</li>
+          <li>小浜市「鯖街道の歴史と魅力」</li>
+          <li><a href="https://www.mhlw.go.jp/content/11121000/000487117.pdf" target="_blank" rel="noopener">厚生労働省「HACCPの考え方を取り入れた衛生管理のための手引書（水産物仲卸業）」</a></li>
+          <li><a href="https://www.maff.go.jp/j/kokusai/kokkyo/food_value_chain/attach/pdf/260724-1.pdf#page=22" target="_blank" rel="noopener">農林水産省「日本式のコールドチェーンの概要」（GFVC推進官民協議会 新事業創出部会資料・2026年7月24日）</a></li>
+          <li><a href="https://www.jfa.maff.go.jp/j/gyoko_gyozyo/g_hourei/attach/pdf/index-39.pdf#page=63" target="_blank" rel="noopener">水産庁「水産物のEU向け輸出に係る産地市場の登録のための実務マニュアル」（2017年6月）</a></li>
+          <li><a href="https://www.maff.go.jp/j/syouan/seisaku/foodpoisoning/f_encyclopedia/anisakis.html" target="_blank" rel="noopener">農林水産省「海の幸を安全に楽しむために ～アニサキスの予防～」</a></li>
+          <li><a href="https://pathcrie.co.jp/column/detail.php?id=cold-chain-251104" target="_blank" rel="noopener">株式会社パスクリエ「コールドチェーンとは？“鮮度を運ぶ物流”の仕組み・メリット・課題」</a>（2025年10月30日）</li>
+          <li><a href="https://articles.mapple.net/bk/11485/?pg=2" target="_blank" rel="noopener">まっぷるウェブ「「鯖街道」は若狭湾でとれた鯖を運ぶ物流ルート！」</a></li>
+          <li><a href="https://www.shijou.metro.tokyo.lg.jp/general/kids/sikumi/shina/sakana" target="_blank" rel="noopener">東京都中央卸売市場「魚の流通のしくみ（さかな・やさいがみんなにとどくまで）」</a></li>
+          <li><a href="https://chuounso.studio.site/contents/20260424" target="_blank" rel="noopener">中央運送株式会社「鮮魚輸送の温度管理の仕組み｜品質を守るコールドチェーンとは」</a></li>
+        </ul>
+      </div>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-logo">今昔鯖旅行記</div>
+    <p>若狭から都へ、そして東京へ。　— おわり —</p>
+    <p class="site-footer-small">出典は「参考文献・情報提供」と各章末をご覧ください。時間・色の変化は演出です。</p>
+  </footer>
 
   <script src="function.js"></script>
 </body>

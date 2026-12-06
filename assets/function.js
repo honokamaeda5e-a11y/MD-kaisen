@@ -9,7 +9,7 @@ function showExplanation(isCorrect) {
     ? `<strong>正解です！【選択肢 2】</strong><br>
        「鯖の生き腐れ」とは、鯖は自己消化酵素の働きなどによって鮮度が落ちやすく、見た目だけでは鮮度を判断しにくいことを表す言葉です。そのため、昔の一塩保存や現代の「水氷」による急速冷却など、輸送中の鮮度管理が大切です。`
     : `<strong>残念、不正解です...（正解は【選択肢 2】）</strong><br>
-       「生き腐れ」は生きている鯖が腐るという意味ではありません。見た目は新鮮そうでも、鮮度が落ちやすい鯖の性質を表した言葉です。`;
+       「生き腐れ」は生きている鯖が腐ったり、すぐに変色してしまったりするという意味ではありません。見た目は新鮮そうでも、鮮度が落ちやすい鯖の性質を表した言葉です。`;
 }
 
 function playCorrectAnimation() {
@@ -33,20 +33,35 @@ function playCorrectAnimation() {
     sabaAnimation = null;
   }
 
+  // 0〜105フレームを通常再生 → 105〜154フレームを繰り返して、においの動きをループさせる
+  const INTRO_END = 105;
+  const LOOP_START = 105;
+  const LOOP_END = 154;
+
   sabaAnimation = lottie.loadAnimation({
     container: animationArea,
     renderer: 'svg',
     loop: false,
-    autoplay: true,
-    path: 'assets/kusattasaba.json'
+    autoplay: false,
+    path: 'kusattasaba.json'
+  });
+
+  let introDone = false;
+  sabaAnimation.addEventListener('DOMLoaded', () => {
+    sabaAnimation.playSegments([0, INTRO_END], true);
   });
 
   sabaAnimation.addEventListener('complete', () => {
+    if (introDone) return;
+    introDone = true;
+    // ここから105〜154フレームを繰り返す
+    sabaAnimation.loop = true;
+    sabaAnimation.playSegments([LOOP_START, LOOP_END], true);
     showExplanation(true);
   });
 
   sabaAnimation.addEventListener('data_failed', () => {
-    animationMessage.textContent = 'アニメーションJSONを読み込めません。assets/kusattasaba.json を確認してください。';
+    animationMessage.textContent = 'アニメーションJSONを読み込めません。kusattasaba.json を確認してください。';
     showExplanation(true);
   });
 }
@@ -73,217 +88,347 @@ function checkAnswer(selectedIndex) {
   }
 }
 
-// ページ内リンクのスムーススクロール
- document.addEventListener('DOMContentLoaded', () => {
+// ===== 江戸（昔）⇄ 現代：横スクロール切り替え＋地図・カード連動 =====
+document.addEventListener('DOMContentLoaded', () => {
+  const eraShowcase = document.getElementById('era-showcase');
+  const eraSticky = document.getElementById('era-sticky');
+  const eraTrack = document.getElementById('era-track');
+  const switcherFill = document.getElementById('era-switcher-fill');
+  const eraTabs = Array.from(document.querySelectorAll('.era-tab'));
+  const eraBridge = document.getElementById('era-bridge');
+  const switcherBar = document.querySelector('.era-switcher-bar');
+
+  // 江戸セクション要素
+  const routeSection = document.getElementById('sabakaido');
+  const localMap = document.getElementById('map-local');
+  const edoJapanMap = document.getElementById('map-japan');
+  const edoStepsViewport = document.getElementById('edo-steps-viewport');
+  const edoStepsList = document.getElementById('route-steps');
+  const edoSteps = Array.from(document.querySelectorAll('#route-steps .route-step'));
+  const edoProgressLabel = document.getElementById('route-progress-label');
+  const edoZoomLabel = document.getElementById('map-zoom-label');
+  const edoNationalCaption = document.getElementById('route-national-caption');
+  const edoTimeLabel = document.getElementById('journey-time');
+  const edoConditionLabel = document.getElementById('journey-condition');
+
+  const routePath = localMap ? localMap.querySelector('#route-path') : null;
+  const packageMarker = localMap ? localMap.querySelector('#route-package') : null;
+  const fishImage = localMap ? localMap.querySelector('#route-package-fish') : null;
+  const saltGroup = localMap ? localMap.querySelector('#route-salt') : null;
+
+  // 現代セクション要素
+  const modernSection = document.getElementById('modern');
+  const modernMainRoute = document.getElementById('modern-main-route');
+  const truckMarker = document.getElementById('modern-truck-marker');
+  const camera = document.getElementById('modern-camera');
+  const modernJapanMap = document.getElementById('modern-map-japan');
+  const modernStepsViewport = document.getElementById('modern-steps-viewport');
+  const modernStepsList = document.getElementById('modern-steps');
+  const modernSteps = Array.from(document.querySelectorAll('#modern-steps .route-step'));
+  const branchRoutes = document.getElementById('modern-branch-routes');
+  const branchDots = document.getElementById('modern-branch-dots');
+  const branchLabels = document.getElementById('modern-branch-labels');
+  const modernProgressLabel = document.getElementById('modern-progress-label');
+  const modernTimeLabel = document.getElementById('modern-elapsed-time');
+  const modernConditionLabel = document.getElementById('modern-condition');
+  const modernProgressBar = document.getElementById('modern-progress-bar');
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeInOut = t => t * t * (3 - 2 * t);
+
+  const syncStepsViewport = (viewport, list, progress) => {
+    if (!viewport || !list) return;
+    const p = Math.max(0, Math.min(1, progress));
+    const maxShift = Math.max(0, list.scrollHeight - viewport.clientHeight);
+    list.style.transform = `translate3d(0, ${(-maxShift * p).toFixed(1)}px, 0)`;
+  };
+
+  // --- 江戸セクション更新 ---
+  const edoPoints = [
+    { label: '出発地・小浜', condition: '一塩にした鯖を出発' },
+    { label: '熊川宿を通過', condition: '宿場町を通過' },
+    { label: '保坂峠を越える', condition: '山あいの峠道へ' },
+    { label: '朽木を通過', condition: '道中を進む' },
+    { label: '大原へ', condition: '京の近くへ' },
+    { label: '八瀬を通過', condition: '京都の北側を進む' },
+    { label: '終着地・出町柳', condition: '鯖が京に到着' }
+  ];
+  const edoTotalLength = routePath ? routePath.getTotalLength() : 0;
+  if (routePath) {
+    routePath.style.strokeDasharray = edoTotalLength;
+    routePath.style.strokeDashoffset = edoTotalLength;
+  }
+
+  const updateEdoJourney = (progress, syncScrollList = false) => {
+    if (!routePath || !packageMarker || !fishImage) return;
+    const p = Math.max(0, Math.min(1, progress));
+    const point = routePath.getPointAtLength(edoTotalLength * p);
+    routePath.style.strokeDashoffset = edoTotalLength * (1 - p);
+    packageMarker.setAttribute('transform', `translate(${point.x} ${point.y})`);
+
+    if (edoTimeLabel) edoTimeLabel.textContent = `${Math.round(p * 24)}時間`;
+
+    const pointIndex = Math.min(edoPoints.length - 1, Math.floor(p * edoPoints.length));
+    const activePoint = edoPoints[pointIndex];
+    if (edoProgressLabel) edoProgressLabel.textContent = activePoint.label;
+    if (edoConditionLabel) edoConditionLabel.textContent = activePoint.condition;
+
+    const activeIndex = Math.min(edoSteps.length - 1, Math.floor(p * edoSteps.length));
+    edoSteps.forEach((step, i) => step.classList.toggle('is-active', i === activeIndex));
+
+    const saturation = lerp(1, 0.48, p);
+    const brightness = lerp(1, 0.86, p);
+    const sepia = lerp(0, 0.22, p);
+    fishImage.style.filter = `saturate(${saturation.toFixed(3)}) brightness(${brightness.toFixed(3)}) sepia(${sepia.toFixed(3)})`;
+
+    if (saltGroup) {
+      const saltOpacity = p < 0.08 ? p / 0.08 : p < 0.2 ? (0.2 - p) / 0.12 : 0;
+      saltGroup.setAttribute('opacity', String(Math.max(0, Math.min(.95, saltOpacity))));
+    }
+
+    if (syncScrollList) {
+      syncStepsViewport(edoStepsViewport, edoStepsList, p);
+    }
+  };
+
+  const updateEdoZoomOut = (zoomProgress) => {
+    const z = Math.max(0, Math.min(1, zoomProgress));
+    if (localMap) {
+      localMap.style.transform = `scale(${lerp(1, 0.72, z).toFixed(3)})`;
+      localMap.style.opacity = (1 - z).toFixed(3);
+    }
+    if (edoJapanMap) {
+      edoJapanMap.style.transform = `scale(${lerp(2.3, 1, z).toFixed(3)})`;
+      edoJapanMap.style.opacity = z.toFixed(3);
+    }
+    if (edoZoomLabel) {
+      const labelFade = Math.max(0, Math.min(1, z / 0.55));
+      edoZoomLabel.style.opacity = (1 - labelFade).toFixed(3);
+      edoZoomLabel.style.transform = `translateY(${(-8 * labelFade).toFixed(1)}px)`;
+    }
+    if (edoNationalCaption) {
+      const capFade = Math.max(0, Math.min(1, (z - 0.25) / 0.65));
+      edoNationalCaption.style.opacity = capFade.toFixed(3);
+      edoNationalCaption.style.transform = `translate(-50%, calc(-50% + ${(14 * (1 - capFade)).toFixed(1)}px))`;
+    }
+  };
+
+  // --- 現代セクション更新 ---
+  const modernWaypoints = [
+    { until: 0.14, label: '出発地・若狭（小浜）', condition: '若狭で水揚げ・水氷（0〜5℃）で急速冷却' },
+    { until: 0.36, label: '京都を通過', condition: '0〜5℃の保冷トラックで京方面へ' },
+    { until: 0.62, label: '名古屋を通過', condition: '高速道路網を定温保冷で東へ' },
+    { until: 0.78, label: '東京（豊洲）に到着', condition: '青銀色の鮮度を保ったまま豊洲市場へ' },
+    { until: 1.01, label: '日本全国へ展開', condition: '札幌・仙台・大阪・福岡へ翌朝配送' }
+  ];
+  const modernTotalLength = modernMainRoute ? modernMainRoute.getTotalLength() : 0;
+  if (modernMainRoute) {
+    modernMainRoute.style.strokeDasharray = modernTotalLength;
+    modernMainRoute.style.strokeDashoffset = modernTotalLength;
+  }
+
+  const updateModernJourney = (progress, syncScrollList = false) => {
+    if (!modernMainRoute || !truckMarker) return;
+    const p = Math.max(0, Math.min(1, progress));
+    const routeProgress = Math.min(1, p / 0.75);
+    const point = modernMainRoute.getPointAtLength(modernTotalLength * routeProgress);
+
+    modernMainRoute.style.strokeDashoffset = modernTotalLength * (1 - routeProgress);
+    truckMarker.setAttribute('transform', `translate(${point.x} ${point.y})`);
+
+    if (routeProgress >= 0.98) {
+      modernMainRoute.setAttribute('marker-end', 'url(#modern-arrow-main)');
+    } else {
+      modernMainRoute.removeAttribute('marker-end');
+    }
+
+    if (camera) {
+      const camT = easeInOut(Math.max(0, Math.min(1, (p - 0.2) / 0.65)));
+      const tx = 500;
+      const ty = lerp(452, 538, camT);
+      const sc = lerp(1.65, 1, camT);
+      const cx = lerp(665, 500, camT);
+      const cy = lerp(525, 538, camT);
+      camera.setAttribute(
+        'transform',
+        `translate(${tx} ${ty.toFixed(1)}) scale(${sc.toFixed(4)}) translate(${-cx.toFixed(1)} ${-cy.toFixed(1)})`
+      );
+    }
+
+    const branchOpacity = Math.max(0, Math.min(1, (p - 0.72) / 0.2));
+    [branchRoutes, branchDots, branchLabels].forEach(el => {
+      if (el) el.setAttribute('opacity', branchOpacity.toFixed(3));
+    });
+
+    if (modernTimeLabel) {
+      modernTimeLabel.textContent = p >= 0.78 ? '8時間〜翌朝' : `${Math.round(routeProgress * 8)}時間`;
+    }
+
+    const activeWaypoint = modernWaypoints.find(wp => p < wp.until) || modernWaypoints[modernWaypoints.length - 1];
+    if (modernProgressLabel) modernProgressLabel.textContent = activeWaypoint.label;
+    if (modernConditionLabel) modernConditionLabel.textContent = activeWaypoint.condition;
+
+    const activeIndex = Math.min(modernSteps.length - 1, Math.floor(p * modernSteps.length));
+    modernSteps.forEach((step, i) => step.classList.toggle('is-active', i === activeIndex));
+
+    if (modernProgressBar) modernProgressBar.style.width = `${(p * 100).toFixed(1)}%`;
+
+    if (syncScrollList) {
+      syncStepsViewport(modernStepsViewport, modernStepsList, p);
+    }
+  };
+
+  // --- 横スクロール切り替え全体の統合ステージ ---
+  let eraTrigger = null;
+  const EDO_ROUTE_END = 0.36;
+  const EDO_ZOOM_END = 0.45;
+  const SLIDE_END = 0.60;
+
+  const updateStage = (totalProgress) => {
+    const t = Math.max(0, Math.min(1, totalProgress));
+
+    // 1. 江戸編（ルート移動 + ズームアウト）
+    const edoRouteP = Math.min(1, t / EDO_ROUTE_END);
+    updateEdoJourney(edoRouteP, true);
+
+    const edoZoomP = Math.max(0, Math.min(1, (t - EDO_ROUTE_END) / (EDO_ZOOM_END - EDO_ROUTE_END)));
+    updateEdoZoomOut(edoZoomP);
+
+    // 2. 江戸 → 現代 横スクロール切り替え
+    const slideRaw = Math.max(0, Math.min(1, (t - EDO_ZOOM_END) / (SLIDE_END - EDO_ZOOM_END)));
+    const slideT = easeInOut(slideRaw);
+    if (eraTrack) {
+      eraTrack.style.transform = `translate3d(${(-50 * slideT).toFixed(4)}%, 0, 0)`;
+    }
+    if (switcherFill) {
+      switcherFill.style.width = `${(slideT * 100).toFixed(1)}%`;
+    }
+    // 切り替え中だけ中央に橋渡しカードを出し、下部バーの色も江戸(暖)→現代(寒)へ
+    if (eraBridge) {
+      const mid = Math.max(0, 1 - Math.abs(slideT - 0.5) * 2.6);
+      eraBridge.style.opacity = mid.toFixed(3);
+      eraBridge.style.transform = `translate(-50%, calc(-50% + ${(10 * (1 - mid)).toFixed(1)}px))`;
+    }
+    if (switcherBar) {
+      const warm = [239, 230, 210], cool = [233, 239, 240];
+      switcherBar.style.background = `rgb(${warm.map((w, i) => Math.round(lerp(w, cool[i], slideT))).join(',')})`;
+    }
+    eraTabs.forEach(tab => {
+      const target = tab.dataset.eraTarget;
+      const active = target === 'modern' ? slideT >= 0.5 : slideT < 0.5;
+      tab.classList.toggle('is-active', active);
+    });
+
+    // 3. 現代編（保冷トラック + ルート + 全国展開）
+    const modernP = Math.max(0, Math.min(1, (t - SLIDE_END) / (1 - SLIDE_END)));
+    updateModernJourney(modernP, true);
+  };
+
+  if (eraShowcase && eraSticky && eraTrack && window.gsap && window.ScrollTrigger && !reducedMotion) {
+    eraShowcase.classList.add('era-js-active');
+    gsap.registerPlugin(ScrollTrigger);
+    eraTrigger = ScrollTrigger.create({
+      trigger: eraShowcase,
+      pin: eraSticky,
+      start: 'top top',
+      end: () => `+=${Math.round(window.innerHeight * 5.4)}`,
+      scrub: 1,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      onUpdate: self => updateStage(self.progress)
+    });
+    updateStage(0);
+  } else {
+    // 動きを減らす設定またはGSAP未読込時は縦並びでスクロール連動
+    if (edoSteps.length) {
+      const edoObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const index = edoSteps.indexOf(entry.target);
+          if (index >= 0) updateEdoJourney(index / Math.max(1, edoSteps.length - 1), false);
+        });
+      }, { threshold: .55 });
+      edoSteps.forEach(step => edoObserver.observe(step));
+    }
+    if (modernSteps.length) {
+      const modernObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const index = modernSteps.indexOf(entry.target);
+          if (index >= 0) updateModernJourney(index / Math.max(1, modernSteps.length - 1), false);
+        });
+      }, { threshold: .55 });
+      modernSteps.forEach(step => modernObserver.observe(step));
+    }
+    updateEdoJourney(0, false);
+    updateModernJourney(0, false);
+  }
+
+  // ページ内リンクと時代タブのスムーズ移動（横スクロール内の位置にも対応）
+  const scrollToEra = (eraId) => {
+    if (eraTrigger) {
+      const ratio = eraId === 'modern' ? 0.62 : 0.01;
+      const targetY = eraTrigger.start + (eraTrigger.end - eraTrigger.start) * ratio;
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      return true;
+    }
+    const fallbackEl = document.getElementById(eraId);
+    if (fallbackEl) {
+      fallbackEl.scrollIntoView({ behavior: 'smooth' });
+      return true;
+    }
+    return false;
+  };
+
   document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', event => {
-      const target = document.querySelector(anchor.getAttribute('href'));
+      const href = anchor.getAttribute('href');
+      if (href === '#sabakaido' || href === '#modern') {
+        event.preventDefault();
+        scrollToEra(href.slice(1));
+        return;
+      }
+      const target = document.querySelector(href);
       if (target) {
         event.preventDefault();
         target.scrollIntoView({ behavior: 'smooth' });
       }
     });
   });
-});
 
-
-// ===== 鯖街道：木箱に入った鯖の移動・経過時間・色変化 =====
-document.addEventListener('DOMContentLoaded', () => {
-  const routeSection = document.getElementById('sabakaido');
-  const localMap = document.getElementById('map-local');
-  const japanMap = document.getElementById('map-japan');
-  const steps = Array.from(document.querySelectorAll('.route-step'));
-  const progressLabel = document.getElementById('route-progress-label');
-  const zoomLabel = document.getElementById('map-zoom-label');
-  const nationalCaption = document.getElementById('route-national-caption');
-  const timeLabel = document.getElementById('journey-time');
-  const conditionLabel = document.getElementById('journey-condition');
-  if (!routeSection || !localMap || !japanMap || !steps.length) return;
-
-  const setup = () => {
-    const routePath = localMap.querySelector('#route-path');
-    const packageMarker = localMap.querySelector('#route-package');
-    const fishImage = localMap.querySelector('#route-package-fish');
-    const saltGroup = localMap.querySelector('#route-salt');
-    if (!routePath || !packageMarker || !fishImage) return;
-
-    const routePoints = [
-      { label: '出発地・小浜', hours: 0, condition: '一塩にした鯖を出発' },
-      { label: '熊川宿を通過', hours: 4, condition: '宿場町を通過' },
-      { label: '保坂峠を越える', hours: 8, condition: '山あいの峠道へ' },
-      { label: '朽木を通過', hours: 12, condition: '道中を進む' },
-      { label: '大原へ', hours: 18, condition: '京の近くへ' },
-      { label: '八瀬を通過', hours: 21, condition: '京都の北側を進む' },
-      { label: '終着地・出町柳', hours: 24, condition: '鯖が京に到着' }
-    ];
-
-    const totalLength = routePath.getTotalLength();
-    routePath.style.strokeDasharray = totalLength;
-    routePath.style.strokeDashoffset = totalLength;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const lerp = (a, b, t) => a + (b - a) * t;
-
-    const updateJourney = (progress) => {
-      const p = Math.max(0, Math.min(1, progress));
-      const point = routePath.getPointAtLength(totalLength * p);
-      routePath.style.strokeDashoffset = totalLength * (1 - p);
-      packageMarker.setAttribute('transform', `translate(${point.x} ${point.y})`);
-
-      const elapsed = Math.round(p * 24);
-      if (timeLabel) timeLabel.textContent = `${elapsed}時間`;
-
-      const pointIndex = Math.min(routePoints.length - 1, Math.floor(p * routePoints.length));
-      const activePoint = routePoints[pointIndex];
-      if (progressLabel) progressLabel.textContent = activePoint.label;
-      if (conditionLabel) conditionLabel.textContent = activePoint.condition;
-
-      const activeIndex = Math.min(steps.length - 1, Math.floor(p * steps.length));
-      steps.forEach((step, i) => step.classList.toggle('is-active', i === activeIndex));
-
-      // 旅が進むほど、魚の青みと明るさが少しずつ落ち着く視覚演出。
-      const saturation = lerp(1, 0.48, p);
-      const brightness = lerp(1, 0.86, p);
-      const sepia = lerp(0, 0.22, p);
-      fishImage.style.filter = `saturate(${saturation.toFixed(3)}) brightness(${brightness.toFixed(3)}) sepia(${sepia.toFixed(3)})`;
-
-      // 出発直後に塩を施す演出。道中に入ると塩の粒は消えていく。
-      if (saltGroup) {
-        const saltOpacity = p < 0.08 ? p / 0.08 : p < 0.2 ? (0.2 - p) / 0.12 : 0;
-        saltGroup.setAttribute('opacity', String(Math.max(0, Math.min(.95, saltOpacity))));
-      }
-    };
-
-    if (window.gsap && window.ScrollTrigger && !reducedMotion) {
-      gsap.registerPlugin(ScrollTrigger);
-      ScrollTrigger.create({
-        trigger: routeSection,
-        start: 'top top+=90',
-        end: 'bottom bottom',
-        scrub: 1,
-        onUpdate: self => updateJourney(Math.min(1, self.progress / 0.78))
-      });
-
-      gsap.timeline({
-        scrollTrigger: {
-          trigger: routeSection, start: 'top top+=90', end: 'bottom bottom', scrub: 1
-        }
-      })
-      .to(localMap, { scale: .72, opacity: 0, duration: .22, ease: 'power1.in' }, .78)
-      .fromTo(japanMap, { scale: 2.3, opacity: 0 }, { scale: 1, opacity: 1, duration: .22, ease: 'power1.out' }, .78)
-      .to(zoomLabel, { opacity: 0, y: -8, duration: .12 }, .8)
-      .to(nationalCaption, { opacity: 1, y: 0, duration: .16 }, .84);
-    } else {
-      const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          if (!entry.isIntersecting) return;
-          const index = steps.indexOf(entry.target);
-          if (index >= 0) updateJourney(index / Math.max(1, steps.length - 1));
-        });
-      }, { threshold: .55 });
-      steps.forEach(step => observer.observe(step));
-    }
-    updateJourney(0);
-  };
-
-  setup();
-  japanMap.addEventListener('error', () => {
-    const note = document.getElementById('map-note');
-    if (note) note.textContent = '全国白地図を読み込めません。若狭街道の地図と箱の移動は引き続き表示されます。';
-  });
-  window.addEventListener('load', () => {
-    if (window.ScrollTrigger) ScrollTrigger.refresh();
-  });
-});
-
-
-// ===== 現代編：横スクロールで江戸時代から2026年へ =====
-document.addEventListener('DOMContentLoaded', () => {
-  const section = document.getElementById('modern');
-  const panels = document.getElementById('modern-panels');
-  const localLayer = document.getElementById('modern-map-local');
-  const japanLayer = document.getElementById('modern-map-japan');
-  if (!section || !panels || !localLayer || !japanLayer) return;
-
-  // 昔編で使った若狭街道の地図を複製し、同じ地図から全国図へ視点を引く。
-  const originalMap = document.querySelector('#map-local svg');
-  if (originalMap) {
-    const clone = originalMap.cloneNode(true);
-    clone.removeAttribute('aria-labelledby');
-    const route = clone.querySelector('#route-path');
-    if (route) {
-      route.style.strokeDasharray = 'none';
-      route.style.strokeDashoffset = '0';
-    }
-    const movingPackage = clone.querySelector('#route-package');
-    if (movingPackage) movingPackage.remove();
-    localLayer.appendChild(clone);
-  }
-
-  const year = document.getElementById('modern-year-value');
-  const progressBar = document.getElementById('modern-progress-bar');
-  const networkLine = document.getElementById('modern-network-line');
-  const networkDots = document.getElementById('modern-network-dots');
-  const networkLabels = document.getElementById('modern-network-labels');
-  const caption = document.getElementById('modern-map-caption');
-  const truck = document.querySelector('.modern-truck');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (window.gsap && window.ScrollTrigger && !reduceMotion) {
-    gsap.registerPlugin(ScrollTrigger);
-
-    const timeline = gsap.timeline({
-      scrollTrigger: {
-        trigger: section,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: 1,
-        invalidateOnRefresh: true
-      }
+  eraTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      scrollToEra(tab.dataset.eraTarget);
     });
+  });
 
-    // 3枚のパネルを横へ送る。
-    timeline.to(panels, { xPercent: -66.6667, ease: 'none', duration: 1 }, 0);
-
-    // ローカルの街道地図から全国図へ、カメラを引くようにズームアウト。
-    timeline.to(localLayer, { scale: .56, opacity: 0, ease: 'power2.inOut', duration: .62 }, .18);
-    timeline.fromTo(japanLayer,
-      { scale: 2.15, opacity: 0 },
-      { scale: 1, opacity: .9, ease: 'power2.out', duration: .72 }, .34);
-
-    // 江戸時代から2026年へ、年号表示を段階的に更新。
-    timeline.call(() => { if (year) year.textContent = '江戸時代'; }, null, 0);
-    timeline.call(() => { if (year) year.textContent = '明治・近代'; }, null, .38);
-    timeline.call(() => { if (year) year.textContent = '昭和・平成'; }, null, .62);
-    timeline.call(() => { if (year) year.textContent = '2026'; }, null, .82);
-
-    timeline.to(networkLine, { opacity: .9, duration: .24 }, .67);
-    timeline.to(networkDots, { opacity: 1, duration: .2 }, .72);
-    timeline.to(networkLabels, { opacity: 1, duration: .2 }, .75);
-    timeline.to(truck, { opacity: 1, x: 0, ease: 'power2.out', duration: .35 }, .48);
-    timeline.to(caption, { opacity: 0, duration: .15 }, .3);
-    timeline.to(caption, { opacity: 1, duration: .18 }, .82);
-
-    if (progressBar) {
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: true,
-        onUpdate: self => { progressBar.style.width = `${self.progress * 100}%`; }
+  if (edoJapanMap) {
+    edoJapanMap.addEventListener('error', () => {
+      const note = document.getElementById('map-note');
+      if (note) note.textContent = '全国白地図を読み込めません。若狭街道の地図と箱の移動は引き続き表示されます。';
+    });
+  }
+  if (modernJapanMap) {
+    modernJapanMap.addEventListener('error', () => {
+      const note = document.getElementById('modern-map-note');
+      if (note) note.textContent = '全国白地図を読み込めません。ルートとトラックの移動は引き続き表示されます。';
+    });
+  }
+  // --- おわりに：鯖の比較を順に表示 ---
+  const endingSec = document.getElementById('ending');
+  if (endingSec && 'IntersectionObserver' in window && !reducedMotion) {
+    endingSec.classList.add('ending-js');
+    const endObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-shown');
+        endObserver.unobserve(entry.target);
       });
-    }
-  } else {
-    // GSAP未対応・動きを減らす設定では、内容を縦に読める状態にする。
-    section.classList.add('modern-no-motion');
-    if (year) year.textContent = '2026';
-    if (japanLayer) japanLayer.style.opacity = '.65';
-    if (localLayer) localLayer.style.opacity = '.25';
-    if (truck) { truck.style.opacity = '1'; truck.style.transform = 'none'; }
+    }, { threshold: .25 });
+    endingSec.querySelectorAll('.ending-fish, .ending-arrow, .ending-message').forEach(el => endObserver.observe(el));
   }
 
-  japanLayer.addEventListener('error', () => {
-    if (caption) caption.textContent = '全国地図を読み込めません。輸送の変化は引き続きご覧いただけます。';
-  });
   window.addEventListener('load', () => {
     if (window.ScrollTrigger) ScrollTrigger.refresh();
   });

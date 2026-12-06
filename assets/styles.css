@@ -260,7 +260,7 @@ textarea {
 /* ===== 鯖街道：白地図＋スクロール連動ルート ===== */
 .sabakaido-section {
   padding: 6rem clamp(1.25rem, 5vw, 5rem) 4rem;
-  background: #e9eff0;
+  background: #efe6d2; /* 江戸＝暖色（現代パネルの寒色へ横スクロールで切り替わる） */
   border-top: 1px solid var(--surface-container);
   border-bottom: 1px solid var(--surface-container);
   overflow: clip;
@@ -290,9 +290,25 @@ textarea {
 .route-step h3 { margin: .8rem 0 1rem; font-size: clamp(1.4rem,2.3vw,2rem); line-height: 1.5; }
 .route-step p { margin: 0; max-width: 34em; color: #555e5e; line-height: 2.1; }
 .route-step-note { margin-top: 1.5rem; color: #315d70; font-size: .92rem; letter-spacing: .05em; }
-.route-national-caption { max-width: 1320px; margin: 0 auto 1rem; padding: 1.3rem 1.5rem; text-align: center; color: #53676a; opacity: 0; transform: translateY(18px); }
-.route-national-caption span { display: block; font-size: .9rem; letter-spacing: .15em; }
-.route-national-caption strong { display: block; margin-top: .3rem; color: #1c1b18; font-size: clamp(1.2rem,2.2vw,1.7rem); font-weight: 400; }
+.route-national-caption {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  top: 50%;
+  width: min(88%, 460px);
+  padding: 1.1rem 1.35rem;
+  border: 1px solid #b8cbd0;
+  border-radius: 8px;
+  background: rgba(248, 250, 248, .94);
+  box-shadow: 0 8px 28px rgba(30, 50, 55, .14);
+  text-align: center;
+  color: #53676a;
+  opacity: 0;
+  transform: translate(-50%, calc(-50% + 14px));
+  pointer-events: none;
+}
+.route-national-caption span { display: block; font-size: .85rem; letter-spacing: .15em; }
+.route-national-caption strong { display: block; margin-top: .25rem; color: #1c1b18; font-size: clamp(1.05rem, 1.9vw, 1.45rem); font-weight: 400; }
 .route-source { max-width: 1320px; margin: 1rem auto 0; color: #687578; font-size: .78rem; text-align: right; }
 .route-source a { color: #315d70; }
 .modern-section { position: relative; }
@@ -336,68 +352,39 @@ textarea {
 }
 
 
-/* ===== 現代編：全国地図を中心に、保冷トラックで鯖を変色させず輸送 ===== */
-.modern-journey {
-  --modern-ink: #1c292c;
-  --modern-muted: #637276;
-  position: relative;
-  height: 360vh;
-  color: var(--modern-ink);
+/* ===== 現代編：全国地図＋スクロール連動ルート＋右側カード ===== */
+.modern-section {
+  padding: 6rem clamp(1.25rem, 5vw, 5rem) 4rem;
   background: #e9eff0;
-  overflow: clip;
   border-bottom: 1px solid var(--surface-container);
+  overflow: clip;
 }
-.modern-sticky {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  min-height: 640px;
-  overflow: hidden;
-  isolation: isolate;
-  background:
-    radial-gradient(ellipse at 50% 44%, rgba(255,255,255,.95), rgba(233,239,240,.92) 66%),
-    #e9eff0;
+.modern-section .route-kicker {
+  color: #1e7594;
 }
-.modern-topline {
-  position: absolute;
-  z-index: 12;
-  top: clamp(4.6rem, 8vh, 5.2rem);
-  left: clamp(1.2rem, 4vw, 3.5rem);
-  right: clamp(1.2rem, 4vw, 3.5rem);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: #315d70;
-  font-size: .85rem;
-  letter-spacing: .16em;
-  pointer-events: none;
+.modern-section .route-distance {
+  border-color: #a9ccd8;
+  color: #1f5c73;
 }
-.modern-scroll-hint { font-family: Arial, sans-serif; font-size: .65rem; letter-spacing: .18em; color: #55717b; }
-.modern-scroll-hint span { display: inline-block; margin-left: .5rem; font-size: 1rem; }
-
-.modern-map-stage {
-  position: absolute;
-  z-index: 2;
-  inset: clamp(6.6rem, 11vh, 7.6rem) clamp(1rem, 4vw, 4rem) clamp(3.4rem, 6vh, 4.2rem);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
+.modern-section .route-step.is-active {
+  border-left-color: #1e7594;
 }
-.modern-map-frame {
-  position: relative;
-  width: min(100%, 1080px);
-  height: 100%;
-  border: 1px solid #c4d2d5;
-  border-radius: 12px;
-  background: #f6f7f2;
-  box-shadow: 0 14px 38px rgba(32,55,62,.1);
-  overflow: hidden;
+.modern-section .route-step-number,
+.modern-section .route-step-note {
+  color: #1e7594;
+}
+.modern-caption-dot {
+  background: #1e7594;
+}
+#modern-progress-label {
+  color: #1e7594;
+  font-weight: 700;
 }
 .modern-national-svg {
   display: block;
   width: 100%;
   height: 100%;
+  background: #f6f7f2;
 }
 .modern-route-labels text,
 #modern-branch-labels text {
@@ -408,6 +395,7 @@ textarea {
   stroke-linejoin: round;
 }
 #modern-truck-marker {
+  pointer-events: none;
   filter: drop-shadow(0 5px 6px rgba(24,52,64,.2));
 }
 #modern-truck-fish {
@@ -422,68 +410,51 @@ textarea {
   to { opacity: .95; }
 }
 
-.modern-map-caption {
-  position: absolute;
-  z-index: 6;
-  left: 50%;
-  bottom: .85rem;
-  transform: translateX(-50%);
-  padding: .45rem 1rem;
-  border: 1px solid rgba(125,151,156,.42);
-  border-radius: 999px;
-  color: #315d70;
-  background: rgba(248,250,248,.94);
-  box-shadow: 0 3px 12px rgba(30,50,55,.08);
-  font-size: .78rem;
-  letter-spacing: .06em;
-  white-space: nowrap;
-}
-
 .modern-status-panel {
   position: absolute;
-  z-index: 11;
-  top: clamp(7.4rem, 12.5vh, 8.4rem);
-  right: clamp(1.6rem, 5vw, 5rem);
-  min-width: 220px;
-  max-width: 268px;
+  z-index: 6;
+  top: 1rem;
+  right: 1rem;
+  min-width: 205px;
+  max-width: 248px;
   display: flex;
   flex-direction: column;
-  gap: .2rem;
-  padding: .75rem .95rem;
+  gap: .16rem;
+  padding: .65rem .85rem;
   border: 1px solid rgba(30,117,148,.32);
   border-radius: 8px;
   background: rgba(248,251,252,.94);
-  box-shadow: 0 6px 20px rgba(30,50,55,.1);
+  box-shadow: 0 4px 16px rgba(30,50,55,.09);
   color: #1f4f63;
   backdrop-filter: blur(6px);
 }
-.modern-year-label { font: 700 .62rem Arial, sans-serif; letter-spacing: .16em; color: #5b7882; }
+.modern-year-label { font: 700 .6rem Arial, sans-serif; letter-spacing: .14em; color: #5b7882; }
 #modern-elapsed-time {
   font-family: Arial, sans-serif;
-  font-size: 1.45rem;
-  line-height: 1.25;
+  font-size: 1.25rem;
+  line-height: 1.3;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: #1e7594;
 }
 .modern-condition {
-  font-size: .76rem;
-  line-height: 1.45;
+  font-size: .72rem;
+  line-height: 1.4;
   color: #4b5d62;
 }
 .modern-freshness-badge {
-  margin-top: .35rem;
-  padding: .42rem .55rem;
+  margin-top: .28rem;
+  padding: .35rem .5rem;
   border-radius: 6px;
   border: 1px solid #b8dce9;
   background: #e9f6fb;
   display: flex;
   align-items: center;
-  gap: .55rem;
+  gap: .5rem;
 }
 .modern-freshness-thumb {
-  width: 44px;
-  height: 22px;
+  width: 40px;
+  height: 20px;
   object-fit: contain;
   flex-shrink: 0;
   filter: saturate(1) brightness(1) sepia(0);
@@ -491,123 +462,385 @@ textarea {
 .modern-freshness-meta {
   display: flex;
   flex-direction: column;
-  line-height: 1.3;
+  line-height: 1.28;
 }
 .modern-freshness-title {
-  font-size: .73rem;
+  font-size: .7rem;
   font-weight: 700;
   color: #165973;
 }
 .modern-freshness-temp {
-  font-size: .66rem;
+  font-size: .63rem;
   color: #467384;
 }
-
+.modern-feature-list {
+  display: grid;
+  gap: .35rem;
+  margin-top: 1.25rem;
+  color: #1e7594;
+  font-size: .88rem;
+  letter-spacing: .04em;
+}
 .modern-progress {
   position: absolute;
-  z-index: 15;
+  z-index: 7;
   left: 0;
   right: 0;
   bottom: 0;
   height: 3px;
   background: rgba(49,93,112,.12);
 }
-.modern-progress span { display: block; width: 0; height: 100%; background: #1e7594; transform-origin: left; }
-
-.modern-panels {
-  position: absolute;
-  z-index: 8;
-  inset: 0 auto 0 0;
-  display: flex;
-  width: 300%;
+.modern-progress span {
+  display: block;
+  width: 0;
   height: 100%;
-  will-change: transform;
-  pointer-events: none;
-}
-.modern-panel {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  flex: 0 0 33.333333%;
-  width: 33.333333%;
-  height: 100%;
-  padding: 0 clamp(1.3rem, 5vw, 5rem) clamp(4.6rem, 8vh, 5.8rem);
-  pointer-events: none;
-}
-.modern-panel-copy {
-  width: min(370px, 34vw);
-  padding: clamp(1rem, 2vw, 1.55rem);
-  background: rgba(249,251,248,.92);
-  border: 1px solid rgba(183,202,206,.88);
-  border-radius: 8px;
-  box-shadow: 0 12px 38px rgba(36,58,64,.1);
-  backdrop-filter: blur(8px);
-}
-.modern-kicker { color: #1e7594; font-size: .7rem; font-weight: 700; letter-spacing: .16em; }
-.modern-panel h2 {
-  margin: .55rem 0 .7rem;
-  font-size: clamp(1.25rem, 2.2vw, 1.85rem);
-  line-height: 1.45;
-  font-weight: 400;
-  letter-spacing: .04em;
-}
-.modern-panel p { margin: 0; color: #526164; line-height: 1.85; font-size: .85rem; }
-.modern-panel-note { display: block; margin-top: .85rem; color: #1e7594; font-size: .78rem; letter-spacing: .04em; }
-.modern-panel-cold { align-items: flex-end; justify-content: flex-start; }
-.modern-panel-cold .modern-panel-copy { margin-left: 2vw; }
-.modern-feature-list { display: grid; gap: .3rem; margin-top: .8rem; color: #24576b; font-size: .78rem; }
-.modern-panel-now { justify-content: flex-end; }
-.modern-panel-now .modern-panel-copy { margin-right: 1vw; }
-.modern-bottom-note {
-  position: absolute;
-  z-index: 12;
-  left: 50%;
-  bottom: 1.1rem;
-  transform: translateX(-50%);
-  color: #6b7b7e;
-  font-size: .68rem;
-  letter-spacing: .12em;
-  white-space: nowrap;
+  background: #1e7594;
+  transform-origin: left;
 }
 
 @media (max-width: 800px) {
-  .modern-journey { height: 320vh; }
-  .modern-sticky { min-height: 600px; }
-  .modern-topline { top: 4.3rem; left: 1rem; right: 1rem; font-size: .72rem; }
-  .modern-map-stage { inset: 6.1rem .75rem 37%; }
+  .modern-section { padding: 4.5rem 1rem 3rem; }
   .modern-status-panel {
-    top: 6.5rem;
-    right: 1.1rem;
-    min-width: 162px;
-    max-width: 185px;
-    padding: .5rem .65rem;
+    top: 2.8rem;
+    right: .5rem;
+    min-width: 145px;
+    max-width: 174px;
+    padding: .42rem .55rem;
   }
-  #modern-elapsed-time { font-size: 1.1rem; }
-  .modern-condition { font-size: .65rem; }
-  .modern-freshness-badge { padding: .3rem .4rem; gap: .35rem; }
-  .modern-freshness-thumb { width: 32px; height: 16px; }
-  .modern-freshness-title { font-size: .62rem; }
-  .modern-freshness-temp { font-size: .58rem; }
-  .modern-panel { align-items: flex-end; padding: 0 .85rem 3.4rem; }
-  .modern-panel-copy { width: min(92vw, 440px); padding: .95rem 1.05rem; }
-  .modern-panel h2 { font-size: 1.2rem; margin: .35rem 0 .45rem; }
-  .modern-panel p { font-size: .76rem; line-height: 1.65; }
-  .modern-panel-note, .modern-feature-list { font-size: .68rem; margin-top: .5rem; }
-  .modern-panel-cold .modern-panel-copy { margin-left: 0; }
-  .modern-panel-now { justify-content: flex-start; }
-  .modern-panel-now .modern-panel-copy { margin-right: 0; }
-  .modern-map-caption { bottom: .45rem; font-size: .62rem; padding: .35rem .7rem; max-width: 92%; overflow: hidden; text-overflow: ellipsis; }
-  .modern-bottom-note { bottom: .65rem; font-size: .6rem; }
+  #modern-elapsed-time { font-size: 1rem; }
+  .modern-condition { font-size: .62rem; }
+  .modern-freshness-badge { padding: .25rem .35rem; gap: .32rem; }
+  .modern-freshness-thumb { width: 28px; height: 14px; }
+  .modern-freshness-title { font-size: .58rem; }
+  .modern-freshness-temp { font-size: .54rem; }
+  .modern-feature-list { font-size: .82rem; margin-top: .9rem; }
 }
+/* ===== 江戸 ⇄ 現代：横スクロール切り替えステージ ===== */
+.era-showcase {
+  background: #e9eff0;
+  border-top: 1px solid var(--surface-container);
+  border-bottom: 1px solid var(--surface-container);
+}
+.era-switcher-bar {
+  display: none;
+}
+.era-showcase.era-js-active .era-sticky {
+  height: 100svh;
+  min-height: 580px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding-top: 4.1rem;
+  background: #e9eff0;
+}
+.era-showcase.era-js-active .era-track {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  width: 200%;
+  will-change: transform;
+}
+.era-showcase.era-js-active .era-panel {
+  flex: 0 0 50%;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: .85rem clamp(1.2rem, 4vw, 4rem) .4rem;
+  border-top: none;
+  border-bottom: none;
+  overflow: hidden;
+}
+.era-showcase.era-js-active .route-heading {
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto .75rem;
+  flex-shrink: 0;
+}
+.era-showcase.era-js-active .route-kicker {
+  font-size: .8rem;
+  margin-bottom: .2rem;
+}
+.era-showcase.era-js-active .route-heading h2 {
+  font-size: clamp(1.25rem, 2.15vw, 1.9rem);
+  line-height: 1.35;
+}
+.era-showcase.era-js-active .route-heading p {
+  margin: .3rem 0 .45rem;
+  font-size: .84rem;
+  line-height: 1.55;
+}
+.era-showcase.era-js-active .route-distance {
+  padding: .22rem .75rem;
+  font-size: .78rem;
+}
+.era-showcase.era-js-active .route-time-note {
+  margin: .3rem 0 0 !important;
+  font-size: .72rem;
+}
+.era-showcase.era-js-active .route-layout {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  gap: clamp(1.2rem, 3vw, 3.2rem);
+  align-items: stretch;
+}
+.era-showcase.era-js-active .route-map-sticky {
+  position: relative;
+  top: auto;
+  height: 100%;
+  min-height: 0;
+}
+.era-showcase.era-js-active .route-steps-viewport {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 94%, transparent 100%);
+}
+.era-showcase.era-js-active .route-steps {
+  padding: .25rem 0 1rem;
+  will-change: transform;
+}
+.era-showcase.era-js-active .route-step {
+  min-height: 0;
+  padding: 1.2rem clamp(1rem, 2vw, 1.65rem);
+  margin: 0 0 .85rem;
+}
+.era-showcase.era-js-active .route-step h3 {
+  margin: .35rem 0 .5rem;
+  font-size: clamp(1.08rem, 1.65vw, 1.42rem);
+  line-height: 1.4;
+}
+.era-showcase.era-js-active .route-step p {
+  line-height: 1.72;
+  font-size: .88rem;
+}
+.era-showcase.era-js-active .route-step-note {
+  margin-top: .65rem;
+  font-size: .82rem;
+}
+.era-showcase.era-js-active .route-source {
+  flex-shrink: 0;
+  width: 100%;
+  margin: .35rem auto 0;
+  font-size: .7rem;
+}
+.era-showcase.era-js-active .era-switcher-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .85rem;
+  padding: .45rem 1.25rem .6rem;
+  background: #e9eff0;
+  border-top: 1px solid rgba(196, 210, 213, .75);
+  z-index: 10;
+}
+.era-tab {
+  appearance: none;
+  border: 1px solid #b8cbd0;
+  background: rgba(255, 255, 255, .72);
+  color: #4f6368;
+  padding: .3rem .85rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  letter-spacing: .05em;
+  cursor: pointer;
+  transition: background .25s ease, color .25s ease, border-color .25s ease;
+}
+.era-tab:hover {
+  border-color: #315d70;
+  color: #1c292c;
+}
+.era-tab.is-active[data-era-target="sabakaido"] {
+  background: #315d70;
+  border-color: #315d70;
+  color: #ffffff;
+}
+.era-tab.is-active[data-era-target="modern"] {
+  background: #1e7594;
+  border-color: #1e7594;
+  color: #ffffff;
+}
+.era-switcher-track {
+  width: min(140px, 22vw);
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(49, 93, 112, .16);
+  overflow: hidden;
+}
+.era-switcher-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #315d70, #1e7594);
+}
+@media (max-width: 800px) {
+  .era-showcase.era-js-active .era-sticky {
+    padding-top: 3.6rem;
+    min-height: 0;
+  }
+  .era-showcase.era-js-active .era-panel {
+    padding: .55rem .85rem .25rem;
+  }
+  .era-showcase.era-js-active .route-heading {
+    margin-bottom: .45rem;
+  }
+  .era-showcase.era-js-active .route-heading h2 {
+    font-size: 1.08rem;
+  }
+  .era-showcase.era-js-active .route-heading p,
+  .era-showcase.era-js-active .route-time-note {
+    display: none;
+  }
+  .era-showcase.era-js-active .route-layout {
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+  }
+  .era-showcase.era-js-active .route-map-sticky {
+    flex: 0 0 46%;
+    height: auto;
+    min-height: 205px;
+    width: 100%;
+  }
+  .era-showcase.era-js-active .route-steps-viewport {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  .era-showcase.era-js-active .route-step {
+    padding: .85rem .95rem;
+    margin-bottom: .55rem;
+  }
+  .era-showcase.era-js-active .route-step h3 {
+    font-size: 1rem;
+    margin: .2rem 0 .35rem;
+  }
+  .era-showcase.era-js-active .route-step p {
+    font-size: .78rem;
+    line-height: 1.55;
+  }
+  .era-showcase.era-js-active .route-source {
+    display: none;
+  }
+  .era-showcase.era-js-active .era-switcher-bar {
+    gap: .45rem;
+    padding: .35rem .6rem .5rem;
+  }
+  .era-tab {
+    font-size: .68rem;
+    padding: .24rem .6rem;
+  }
+  .era-switcher-track {
+    width: 48px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .modern-journey { height: auto; }
-  .modern-sticky { position: relative; height: auto; min-height: 0; padding: 5rem 1rem 2.5rem; }
-  .modern-topline { position: static; margin-bottom: 1rem; }
-  .modern-map-stage { position: relative; inset: auto; height: min(65vh, 560px); margin-bottom: 1.5rem; }
-  .modern-status-panel { position: static; max-width: none; margin: 0 auto 1.5rem; }
-  .modern-progress, .modern-bottom-note { display: none; }
-  .modern-panels { position: relative; display: grid; gap: 1.2rem; width: auto; height: auto; }
-  .modern-panel { width: 100%; height: auto; padding: 0; }
-  .modern-panel-copy { width: 100%; margin: 0 !important; }
   #modern-cold-sparkles { animation: none; }
 }
+
+/* ===== 江戸→現代 橋渡しカード（スクロール連動で中央に出入り） ===== */
+.era-bridge { display: none; }
+.era-showcase.era-js-active .era-bridge {
+  position: absolute;
+  z-index: 9;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .3rem;
+  width: min(86%, 420px);
+  padding: 1.2rem 1.5rem;
+  border: 1px solid #b8cbd0;
+  border-radius: 10px;
+  background: rgba(250, 250, 246, .95);
+  box-shadow: 0 10px 34px rgba(30, 50, 55, .2);
+  text-align: center;
+  color: #53676a;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.era-bridge-eras { display: flex; align-items: center; gap: .8rem; font-size: .95rem; letter-spacing: .12em; }
+.era-bridge-eras b { font-weight: 400; }
+.era-bridge-eras b:first-child { color: #8a5546; }
+.era-bridge-eras b:last-child { color: #1e7594; }
+.era-bridge-eras i { font-style: normal; letter-spacing: .1em; color: #8aa2a8; }
+.era-bridge strong { color: #1c1b18; font-size: clamp(1.15rem, 2.2vw, 1.6rem); font-weight: 400; letter-spacing: .08em; }
+.era-bridge > span:last-child { font-size: .85rem; }
+
+/* ===== おわりに：江戸の鯖 × 現代の鯖 ===== */
+.ending-section { padding: 6rem clamp(1.25rem, 5vw, 5rem) 5rem; background: linear-gradient(100deg, #efe6d2 0%, #e9eff0 50%, #d6ecf6 100%); text-align: center; }
+.ending-inner { max-width: 1040px; margin: 0 auto; }
+.ending-title { margin: .3rem 0 0; font-size: clamp(1.6rem, 3.6vw, 2.6rem); letter-spacing: .06em; }
+.ending-lead { margin: 1rem auto 2.5rem; max-width: 36em; color: var(--on-surface-variant); }
+.ending-compare { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: clamp(.6rem, 2vw, 1.8rem); }
+.ending-fish { margin: 0; }
+.ending-era { display: inline-block; margin-bottom: .6rem; padding: .15rem 1rem; border-radius: 999px; color: #fff; font-size: .9rem; letter-spacing: .2em; }
+.ending-edo .ending-era { background: #8a5546; }
+.ending-modern .ending-era { background: #1e7594; }
+.ending-stage { position: relative; overflow: hidden; aspect-ratio: 5 / 3; display: grid; place-items: center; border-radius: 10px; box-shadow: 0 10px 30px rgba(30,50,55,.12); }
+.ending-edo .ending-stage { background: #e6d6b4; border: 1px solid #cdb98c; }
+.ending-modern .ending-stage { background: #cfeaf8; border: 1px solid #a9ccd8; }
+.ending-img { width: 86%; height: auto; position: relative; z-index: 1; transition: transform .9s ease; }
+/* 江戸：塩漬け・時間経過で色がくすむ（旅の終点と同じフィルタ） */
+.edo-img { filter: saturate(.48) brightness(.86) sepia(.22); }
+.modern-img { filter: none; }
+.ending-salt, .ending-frost { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.ending-salt { background:
+  radial-gradient(circle at 22% 38%, #fffdf1 0 3px, transparent 4px),
+  radial-gradient(circle at 38% 30%, #fffdf1 0 2.5px, transparent 3.5px),
+  radial-gradient(circle at 55% 42%, #fffdf1 0 3px, transparent 4px),
+  radial-gradient(circle at 70% 33%, #fffdf1 0 2px, transparent 3px),
+  radial-gradient(circle at 45% 58%, #fffdf1 0 2.5px, transparent 3.5px),
+  radial-gradient(circle at 62% 62%, #fffdf1 0 2px, transparent 3px); opacity: .85; }
+.ending-frost { background:
+  radial-gradient(circle at 18% 22%, #fff 0 2.5px, transparent 3.5px),
+  radial-gradient(circle at 82% 28%, #fff 0 3px, transparent 4px),
+  radial-gradient(circle at 76% 76%, #fff 0 2px, transparent 3px),
+  radial-gradient(circle at 24% 74%, #fff 0 3px, transparent 4px); opacity: .9; animation: modern-cold-twinkle 2s ease-in-out infinite alternate; }
+.ending-fish figcaption { margin-top: 1rem; display: flex; flex-direction: column; gap: .25rem; }
+.ending-fish figcaption strong { font-size: 1.15rem; font-weight: 400; letter-spacing: .06em; }
+.ending-edo figcaption strong { color: #8a5546; }
+.ending-modern figcaption strong { color: #1e7594; }
+.ending-fish figcaption span { font-size: .88rem; color: #555e5e; line-height: 1.8; }
+.ending-arrow { color: #8aa2a8; font-size: 1.4rem; letter-spacing: .1em; }
+.ending-note { margin: 1.2rem 0 0; font-size: .75rem; color: #687578; }
+.ending-message { margin: 3rem auto 2rem; max-width: 34em; line-height: 2.2; font-size: 1.05rem; }
+.ending-message p { margin: 0 0 .6rem; }
+.ending-message p:last-child { font-size: 1.2rem; letter-spacing: .05em; }
+.ending-top { display: inline-block; padding: .45rem 1.3rem; border: 1px solid #315d70; border-radius: 999px; color: #315d70; text-decoration: none; font-size: .9rem; letter-spacing: .08em; transition: background .25s, color .25s; }
+.ending-top:hover { background: #315d70; color: #fff; }
+.site-footer { padding: 2.5rem 1.5rem 3rem; background: #1f3b4a; color: #dfeaee; text-align: center; }
+.site-footer-logo { font-size: 1.3rem; letter-spacing: .2em; }
+.site-footer p { margin: .5rem 0 0; }
+.site-footer-small { font-size: .75rem; opacity: .7; }
+/* スクロールで現れる演出 */
+.ending-js .ending-fish, .ending-js .ending-arrow, .ending-js .ending-message { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+.ending-js .ending-modern { transition-delay: .35s; }
+.ending-js .ending-arrow { transition-delay: .2s; }
+.ending-js .is-shown { opacity: 1; transform: none; }
+@media (max-width: 800px) {
+  .ending-section { padding: 4.5rem 1rem 3.5rem; }
+  .ending-compare { grid-template-columns: 1fr; gap: 1rem; }
+  .ending-arrow { transform: rotate(90deg); }
+  .ending-js .ending-arrow { transform: translateY(24px) rotate(90deg); }
+  .ending-js .ending-arrow.is-shown { transform: rotate(90deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ending-js .ending-fish, .ending-js .ending-arrow, .ending-js .ending-message { opacity: 1; transform: none; transition: none; }
+  .ending-frost { animation: none; }
+}
+
+/* ===== 参考文献・情報提供 ===== */
+.references-section { padding: 3.5rem clamp(1.25rem, 5vw, 5rem); background: #f6f7f2; border-top: 1px solid var(--surface-container); }
+.references-inner { max-width: 860px; margin: 0 auto; }
+.references-inner h2 { margin: 0 0 1rem; font-size: 1.25rem; letter-spacing: .1em; color: #315d70; }
+.references-list { margin: 0; padding-left: 1.4rem; font-size: .88rem; line-height: 2; color: #4b5557; }
+.references-list li::marker { color: #8aa2a8; }
+.references-list a { color: #315d70; overflow-wrap: anywhere; }
