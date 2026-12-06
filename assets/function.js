@@ -43,7 +43,7 @@ function playCorrectAnimation() {
     renderer: 'svg',
     loop: false,
     autoplay: false,
-    path: 'kusattasaba.json'
+    path: 'lottie/kusattasaba.json'
   });
 
   let introDone = false;
